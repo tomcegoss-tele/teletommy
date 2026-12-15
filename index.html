@@ -142,12 +142,15 @@ footer { color: #777; text-align: center; font-size: 11px; padding: 25px; }
   </div>
 </header>
 
+
 <nav>
   <button class="active" data-page="home">HOME</button>
   <button data-page="watchlist">WATCHLIST</button>
+  <button data-page="diary">DIARY</button>
   <button data-page="news">NEWS</button>
   <button data-page="reviews">REVIEWS</button>
 </nav>
+
 
 <main>
 <section id="home">
@@ -174,6 +177,44 @@ footer { color: #777; text-align: center; font-size: 11px; padding: 25px; }
   <h2>Saved titles</h2>
   <div id="savedTitles"></div>
 </section>
+  
+<section id="diary" class="hidden">
+  <h1>My Viewing Diary 🍿</h1>
+  <p class="muted">Keep track of everything you've watched.</p>
+
+  
+<div class="card">
+  <h2>Add a viewing</h2>
+
+  <input id="diaryTitle" placeholder="Film or TV show title">
+
+  <select id="diaryType">
+    <option value="Film">Film</option>
+    <option value="TV Series">TV Series</option>
+  </select>
+
+  <label for="diaryDate">Date watched</label>
+  <input id="diaryDate" type="date">
+
+  <label for="diaryRating">Your rating</label>
+  <select id="diaryRating">
+    <option value="5">★★★★★ - Amazing</option>
+    <option value="4">★★★★ - Great</option>
+    <option value="3">★★★ - Good</option>
+    <option value="2">★★ - Okay</option>
+    <option value="1">★ - Not for me</option>
+  </select>
+
+  <textarea id="diaryReview" placeholder="Write your review..."></textarea>
+
+  <button class="primary" onclick="addDiaryEntry()">SAVE TO DIARY</button>
+</div>
+
+<div id="diaryEntries">
+  <p class="muted">Your viewing diary is empty. Add your first entry soon!</p>
+</div>
+
+
 
 <section id="news" class="hidden">
   <h1>Entertainment News</h1>
@@ -358,6 +399,74 @@ info.append(heading, description, overview);
 }
 
 
+let diaryEntries = JSON.parse(
+  localStorage.getItem("teletommy_diary") || "[]"
+);
+
+function addDiaryEntry() {
+  const title = document.getElementById("diaryTitle").value.trim();
+  const type = document.getElementById("diaryType").value;
+  const date = document.getElementById("diaryDate").value;
+  const rating = document.getElementById("diaryRating").value;
+  const review = document.getElementById("diaryReview").value.trim();
+
+  if (!title || !date) {
+    alert("Please enter a title and watched date.");
+    return;
+  }
+
+  diaryEntries.unshift({
+    title,
+    type,
+    date,
+    rating,
+    review
+  });
+
+  localStorage.setItem(
+    "teletommy_diary",
+    JSON.stringify(diaryEntries)
+  );
+
+  document.getElementById("diaryTitle").value = "";
+  document.getElementById("diaryReview").value = "";
+
+  renderDiary();
+  alert("Saved to your viewing diary!");
+}
+
+function renderDiary() {
+  const area = document.getElementById("diaryEntries");
+  if (!area) return;
+
+  area.innerHTML = "";
+
+  diaryEntries.forEach(entry => {
+    const card = document.createElement("div");
+    card.className = "card item";
+
+    const info = document.createElement("div");
+    info.style.flex = "1";
+
+    const heading = document.createElement("h3");
+    heading.textContent = entry.title;
+
+    const details = document.createElement("p");
+    details.textContent = `${entry.type} · ${entry.date}`;
+
+    const stars = document.createElement("p");
+    stars.textContent = "★".repeat(Number(entry.rating)) +
+      "☆".repeat(5 - Number(entry.rating));
+
+    const review = document.createElement("p");
+    review.textContent = entry.review || "No review added.";
+
+    info.append(heading, details, stars, review);
+    card.appendChild(info);
+    area.appendChild(card);
+  });
+}
+
 function renderTitles() {
   const area = document.getElementById("savedTitles");
   if (!area) return;
@@ -475,6 +584,7 @@ status.onchange = () => {
 }
 
 renderTitles();
+  renderDiary();
 
 function removeTitle(index) {
   titles.splice(index,1);
