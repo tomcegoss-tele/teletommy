@@ -336,40 +336,53 @@ info.append(heading, description, overview);
   }
 }
 
+function renderTitles() {
+  const area = document.getElementById("savedTitles");
+  if (!area) return;
+
+  area.innerHTML = "";
+
+  if (!titles.length) {
+    area.innerHTML = '<p class="muted">Your watchlist is empty. Add your first title above!</p>';
+    return;
+  }
+
+  titles.forEach((title, index) => {
+    const card = document.createElement("div");
+    card.className = "card item";
+
+    const poster = document.createElement("div");
+    poster.className = "poster";
+    poster.textContent = "🎬";
+
+    const name = document.createElement("div");
+    name.style.flex = "1";
+
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+
+    const description = document.createElement("p");
+    description.textContent = "On your watchlist";
+
+    name.append(heading, description);
+
+    const remove = document.createElement("button");
+    remove.textContent = "Remove";
+    remove.onclick = () => removeTitle(index);
+
+    card.append(poster, name, remove);
+    area.append(card);
+  });
+}
+
+renderTitles();
+
 function removeTitle(index) {
   titles.splice(index,1);
   localStorage.setItem("teletommy_titles", JSON.stringify(titles));
   renderTitles();
 }
-function renderTitles() {
-  const area = document.getElementById("savedTitles");
-  if (!area) return;
-  area.innerHTML = "";
-  if (!titles.length) {
-    area.innerHTML = '<p class="muted">Your watchlist is empty. Add your first title above!</p>';
-    return;
-  }
-  titles.forEach((title,index) => {
-    const card = document.createElement("div");
-    card.className = "card item";
-    const poster = document.createElement("div");
-    poster.className = "poster";
-    poster.textContent = "🎬";
-    const name = document.createElement("div");
-    name.style.flex = "1";
-    const heading = document.createElement("h3");
-    heading.textContent = title;
-    const description = document.createElement("p");
-    description.textContent = "On your watchlist";
-    name.append(heading,description);
-    const remove = document.createElement("button");
-    remove.textContent = "Remove";
-    remove.onclick = () => removeTitle(index);
-    card.append(poster,name,remove);
-    area.append(card);
-  });
-}
-renderTitles();
+
 </script>
 </body>
 </html>
