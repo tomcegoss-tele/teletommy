@@ -1,0 +1,274 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>TeleTommy</title>
+<style>
+:root {
+  --red: #e32636;
+  --bg: #090909;
+  --panel: #171717;
+  --muted: #aaa;
+  --white: #fff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--white);
+  font-family: Arial, sans-serif;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 18px 16px 12px;
+}
+.logo {
+  width: 43px;
+  height: 43px;
+  border: 2px solid var(--red);
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 25px;
+}
+.brand { font-size: 23px; font-weight: 800; letter-spacing: .5px; }
+.brand span { color: var(--red); }
+.tagline { color: var(--muted); font-size: 10px; margin-top: 3px; }
+.actions { margin-left: auto; display: flex; gap: 15px; font-size: 22px; }
+nav {
+  display: flex;
+  gap: 23px;
+  overflow-x: auto;
+  padding: 13px 16px;
+  border-bottom: 1px solid #292929;
+  scrollbar-width: none;
+}
+nav button {
+  background: none;
+  border: 0;
+  color: #999;
+  font-weight: bold;
+  font-size: 12px;
+  white-space: nowrap;
+  padding: 0 0 8px;
+}
+nav button.active { color: white; border-bottom: 2px solid var(--red); }
+main { padding: 20px 16px 45px; max-width: 760px; margin: auto; }
+h1 { font-size: 25px; margin: 5px 0 8px; }
+h2 { font-size: 17px; margin: 25px 0 13px; }
+p { color: var(--muted); line-height: 1.5; }
+.hero {
+  background: linear-gradient(120deg,#361014,#171717 75%);
+  border: 1px solid #512026;
+  padding: 23px;
+  border-radius: 16px;
+  margin: 12px 0 24px;
+}
+.hero small { color: #ff9da5; font-weight: bold; letter-spacing: 1px; }
+.hero h1 { font-size: 27px; margin: 12px 0 5px; }
+.primary {
+  background: var(--red);
+  border: 0;
+  border-radius: 8px;
+  color: white;
+  padding: 12px 16px;
+  font-weight: bold;
+  margin-top: 8px;
+}
+.search {
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid #393939;
+  border-radius: 9px;
+  padding: 14px;
+  color: white;
+  font-size: 15px;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid #292929;
+  padding: 14px;
+  border-radius: 12px;
+  margin-bottom: 11px;
+}
+.item { display: flex; gap: 13px; align-items: center; }
+.poster {
+  width: 58px;
+  height: 76px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  background: #292929;
+  display: grid;
+  place-items: center;
+  font-size: 27px;
+}
+.item h3 { font-size: 15px; margin: 0 0 5px; }
+.item p { font-size: 12px; margin: 0; }
+.item button {
+  margin-left: auto;
+  background: #292929;
+  border: 0;
+  border-radius: 7px;
+  padding: 9px;
+  color: white;
+}
+.muted { color: var(--muted); font-size: 13px; }
+.hidden { display: none; }
+.service {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 2px;
+  border-bottom: 1px solid #292929;
+}
+.service input { accent-color: var(--red); width: 19px; height: 19px; }
+footer { color: #777; text-align: center; font-size: 11px; padding: 25px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🍿</div>
+  <div>
+    <div class="brand">Tele<span>Tommy</span></div>
+    <div class="tagline">YOUR WORLD OF FILM & TV</div>
+  </div>
+  <div class="actions">
+    <span onclick="showSearch()" role="button">⌕</span>
+    <span onclick="alert('Notifications will be added soon!')" role="button">♧</span>
+  </div>
+</header>
+
+<nav>
+  <button class="active" data-page="home">HOME</button>
+  <button data-page="watchlist">WATCHLIST</button>
+  <button data-page="news">NEWS</button>
+  <button data-page="reviews">REVIEWS</button>
+</nav>
+
+<main>
+<section id="home">
+  <div class="hero">
+    <small>WELCOME TO TELETOMMY</small>
+    <h1>Your next favourite is waiting.</h1>
+    <p>Keep track of the films and shows you love, all in one place.</p>
+    <button class="primary" onclick="showPage('watchlist')">VIEW MY WATCHLIST</button>
+  </div>
+  <h2>🎬 Your entertainment hub</h2>
+  <p>Search for films and TV shows, build your watchlist and keep your viewing organised.</p>
+  <h2>Coming soon to TeleTommy</h2>
+  <div class="card">📅 Release dates and countdowns</div>
+  <div class="card">⭐ Your own ratings and reviews</div>
+  <div class="card">📺 Releases on your streaming services</div>
+  <div class="card">📰 News and trailers for your favourites</div>
+</section>
+
+<section id="watchlist" class="hidden">
+  <h1>My Watchlist</h1>
+  <p>Your personal list of films and TV shows.</p>
+  <input class="search" id="titleInput" placeholder="Add a film or TV show title...">
+  <button class="primary" onclick="addTitle()">+ ADD TO WATCHLIST</button>
+  <h2>Saved titles</h2>
+  <div id="savedTitles"></div>
+</section>
+
+<section id="news" class="hidden">
+  <h1>Entertainment News</h1>
+  <p>News and trailers based on the films and shows you follow.</p>
+  <div class="card">📰 Personalised entertainment news is coming soon.</div>
+  <div class="card">▶ Trailers and release announcements are coming soon.</div>
+</section>
+
+<section id="reviews" class="hidden">
+  <h1>My Reviews</h1>
+  <p>Your viewing diary and personal ratings.</p>
+  <div class="card">⭐ Your reviews and ratings will appear here.</div>
+  <div class="card">🏆 Your annual viewing recap is coming soon.</div>
+</section>
+
+<section id="searchPage" class="hidden">
+  <h1>Search</h1>
+  <p>For now, add a title to your watchlist by typing its name.</p>
+  <input class="search" id="searchInput" placeholder="Search films and TV...">
+  <button class="primary" onclick="searchAdd()">ADD TITLE</button>
+</section>
+</main>
+
+<footer>TELETOMMY · YOUR WORLD OF FILM & TV</footer>
+
+<script>
+let titles = JSON.parse(localStorage.getItem("teletommy_titles") || "[]");
+
+function showPage(page) {
+  document.querySelectorAll("main section").forEach(s => s.classList.add("hidden"));
+  document.getElementById(page).classList.remove("hidden");
+  document.querySelectorAll("nav button").forEach(b =>
+    b.classList.toggle("active", b.dataset.page === page)
+  );
+  renderTitles();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("nav button").forEach(button => {
+  button.addEventListener("click", () => showPage(button.dataset.page));
+});
+function showSearch() {
+  showPage("searchPage");
+}
+function addTitle() {
+  const input = document.getElementById("titleInput");
+  const value = input.value.trim();
+  if (!value) return;
+  if (!titles.some(t => t.toLowerCase() === value.toLowerCase())) {
+    titles.push(value);
+    localStorage.setItem("teletommy_titles", JSON.stringify(titles));
+  }
+  input.value = "";
+  renderTitles();
+}
+function searchAdd() {
+  const input = document.getElementById("searchInput");
+  document.getElementById("titleInput").value = input.value;
+  input.value = "";
+  addTitle();
+  showPage("watchlist");
+}
+function removeTitle(index) {
+  titles.splice(index,1);
+  localStorage.setItem("teletommy_titles", JSON.stringify(titles));
+  renderTitles();
+}
+function renderTitles() {
+  const area = document.getElementById("savedTitles");
+  if (!area) return;
+  area.innerHTML = "";
+  if (!titles.length) {
+    area.innerHTML = '<p class="muted">Your watchlist is empty. Add your first title above!</p>';
+    return;
+  }
+  titles.forEach((title,index) => {
+    const card = document.createElement("div");
+    card.className = "card item";
+    const poster = document.createElement("div");
+    poster.className = "poster";
+    poster.textContent = "🎬";
+    const name = document.createElement("div");
+    name.style.flex = "1";
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+    const description = document.createElement("p");
+    description.textContent = "On your watchlist";
+    name.append(heading,description);
+    const remove = document.createElement("button");
+    remove.textContent = "Remove";
+    remove.onclick = () => removeTitle(index);
+    card.append(poster,name,remove);
+    area.append(card);
+  });
+}
+renderTitles();
+</script>
+</body>
+</html>
