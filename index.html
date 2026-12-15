@@ -193,13 +193,18 @@ footer { color: #777; text-align: center; font-size: 11px; padding: 25px; }
   <h1>Search</h1>
   <p>For now, add a title to your watchlist by typing its name.</p>
   <input class="search" id="searchInput" placeholder="Search films and TV...">
-  <button class="primary" onclick="searchAdd()">ADD TITLE</button>
+  <button class="primary" onclick="searchAdd()"<button class="primary" onclick="searchTMDB()">SEARCH FILMS & TV</button>
+<div id="searchResults"></div>
 </section>
 </main>
 
 <footer>TELETOMMY · YOUR WORLD OF FILM & TV</footer>
 
 <script>
+
+const SUPABASE_URL = "https://qhzwlphtwslkfcmylkki.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_C0DlBVEmowwYub7pNp7MRA_89kETgNN";
+
 let titles = JSON.parse(localStorage.getItem("teletommy_titles") || "[]");
 
 function showPage(page) {
@@ -235,6 +240,100 @@ function searchAdd() {
   addTitle();
   showPage("watchlist");
 }
+  
+async function searchTMDB() {
+  const input = document.getElementById("searchInput");
+  const results = document.getElementById("searchResults");
+  const query = input.value.trim();
+
+  if (!query) return;
+
+  results.innerHTML = "<p>Searching films and TV shows...</p>";
+
+  try {
+    const response = await fetch(
+      `${SUPABASE_URL}/functions/v1/tmdb-search`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_PUBLISHABLE_KEY,
+          "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+        },
+        body: JSON.stringify({ query })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Search failed");
+    }
+
+    results.innerHTML = "";
+
+    const matches = (data.results || []).filter(
+      item => item.media_type === "movie" ||
+              item.media_type === "tv"
+    );
+
+    if (!matches.length) {
+      results.textContent = "No matching films or TV shows found.";
+      return;
+    }
+
+    matches.forEach(item => {
+      const title = item.title || item.name || "Untitled";
+      const date = item.release_date || item.first_air_date || "Date unavailable";
+      const card = document.createElement("div");
+      card.className = "card item";
+
+      const poster = document.createElement("div");
+      poster.className = "poster";
+
+      if (item.poster_path) {
+        const img = document.createElement("img");
+        img.src = `https://image.tmdb.org/t/p/w185${item.poster_path}`;
+        img.style.width = "100%";
+        img.style.height = "100%";
+        img.style.objectFit = "cover";
+        img.style.borderRadius = "7px";
+        poster.appendChild(img);
+      } else {
+        poster.textContent = "🎬";
+      }
+
+      const info = document.createElement("div");
+      info.style.flex = "1";
+
+      const heading = document.createElement("h3");
+      heading.textContent = title;
+
+      const description = document.createElement("p");
+      description.textContent =
+        `${item.media_type === "movie" ? "Film" : "TV series"} · ${date}`;
+
+      const add = document.createElement("button");
+      add.textContent = "+ Add";
+      add.onclick = () => {
+        if (!titles.some(t => t.toLowerCase() === title.toLowerCase())) {
+          titles.push(title);
+          localStorage.setItem("teletommy_titles", JSON.stringify(titles));
+        }
+        add.textContent = "Added ✓";
+        renderTitles();
+      };
+
+      info.append(heading, description);
+      card.append(poster, info, add);
+      results.appendChild(card);
+    });
+
+  } catch (error) {
+    results.textContent = "Search error: " + error.message;
+  }
+}
+
 function removeTitle(index) {
   titles.splice(index,1);
   localStorage.setItem("teletommy_titles", JSON.stringify(titles));
