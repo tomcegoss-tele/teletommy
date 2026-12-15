@@ -146,6 +146,7 @@ footer { color: #777; text-align: center; font-size: 11px; padding: 25px; }
 <nav>
   <button class="active" data-page="home">HOME</button>
   <button data-page="watchlist">WATCHLIST</button>
+  <button data-page="releases">RELEASES</button>
   <button data-page="diary">DIARY</button>
   <button data-page="news">NEWS</button>
   <button data-page="reviews">REVIEWS</button>
@@ -222,6 +223,21 @@ footer { color: #777; text-align: center; font-size: 11px; padding: 25px; }
   <div class="card">📰 Personalised entertainment news is coming soon.</div>
   <div class="card">▶ Trailers and release announcements are coming soon.</div>
 </section>
+
+  <section id="releases" class="hidden">
+  <h1>Upcoming Releases 🎬</h1>
+  <p class="muted">Keep track of what's coming next.</p>
+
+  <div id="releaseFilters">
+    <button class="primary">ALL</button>
+    <button>FILMS</button>
+    <button>TV SHOWS</button>
+  </div>
+
+  <div id="releaseResults">
+    <p class="muted">Your upcoming releases will appear here.</p>
+  </div>
+  </section>
 
 <section id="reviews" class="hidden">
   <h1>My Reviews</h1>
