@@ -343,13 +343,7 @@ add.onclick = () => {
   renderTitles();
 };
 
-        if (!titles.some(t => t.toLowerCase() === title.toLowerCase())) {
-          titles.push(title);
-          localStorage.setItem("teletommy_titles", JSON.stringify(titles));
-        }
-        add.textContent = "Added ✓";
-        renderTitles();
-      };
+  
 
      const overview = document.createElement("p");
 overview.textContent = item.overview || "No description available.";
