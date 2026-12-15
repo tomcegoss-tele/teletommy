@@ -324,7 +324,9 @@ async function searchTMDB() {
         renderTitles();
       };
 
-      info.append(heading, description);
+     const overview = document.createElement("p");
+overview.textContent = item.overview || "No description available.";
+info.append(heading, description, overview);
       card.append(poster, info, add);
       results.appendChild(card);
     });
