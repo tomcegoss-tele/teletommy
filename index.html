@@ -369,7 +369,45 @@ function renderTitles() {
     return;
   }
 
-  titles.forEach((item, index) => {
+  
+const filterBar = document.createElement("div");
+filterBar.style.display = "flex";
+filterBar.style.flexWrap = "wrap";
+filterBar.style.gap = "8px";
+filterBar.style.marginBottom = "15px";
+
+["All", "Want to Watch", "Watching", "Watched"].forEach(status => {
+  const button = document.createElement("button");
+  button.textContent = status;
+
+  button.onclick = () => {
+    window.watchlistFilter = status;
+    renderTitles();
+  };
+
+  if ((window.watchlistFilter || "All") === status) {
+    button.className = "primary";
+  }
+
+  filterBar.appendChild(button);
+});
+
+area.appendChild(filterBar);
+
+const filter = window.watchlistFilter || "All";
+
+const visibleTitles = titles
+  .map((item, index) => ({ item, index }))
+  .filter(({ item }) => {
+    const saved = typeof item === "string"
+      ? { title: item }
+      : item;
+
+    return filter === "All" ||
+      (saved.status || "Want to Watch") === filter;
+  });
+  
+  visibleTitles.forEach(({ item, index }) => {
     const saved = typeof item === "string"
       ? { title: item }
       : item;
