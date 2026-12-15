@@ -336,6 +336,7 @@ info.append(heading, description, overview);
   }
 }
 
+
 function renderTitles() {
   const area = document.getElementById("savedTitles");
   if (!area) return;
@@ -347,24 +348,43 @@ function renderTitles() {
     return;
   }
 
-  titles.forEach((title, index) => {
+  titles.forEach((item, index) => {
+    const saved = typeof item === "string"
+      ? { title: item }
+      : item;
+
     const card = document.createElement("div");
     card.className = "card item";
 
     const poster = document.createElement("div");
     poster.className = "poster";
-    poster.textContent = "🎬";
+
+    if (saved.poster_path) {
+      const img = document.createElement("img");
+      img.src = `https://image.tmdb.org/t/p/w185${saved.poster_path}`;
+      img.style.width = "100%";
+      img.style.height = "100%";
+      img.style.objectFit = "cover";
+      img.style.borderRadius = "7px";
+      poster.appendChild(img);
+    } else {
+      poster.textContent = "🎬";
+    }
 
     const name = document.createElement("div");
     name.style.flex = "1";
 
     const heading = document.createElement("h3");
-    heading.textContent = title;
+    heading.textContent = saved.title;
 
     const description = document.createElement("p");
-    description.textContent = "On your watchlist";
+    description.textContent =
+      saved.overview || "On your watchlist";
 
-    name.append(heading, description);
+    const details = document.createElement("p");
+    details.textContent = saved.release_date || "";
+
+    name.append(heading, description, details);
 
     const remove = document.createElement("button");
     remove.textContent = "Remove";
