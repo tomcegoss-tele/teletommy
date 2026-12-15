@@ -315,7 +315,34 @@ async function searchTMDB() {
 
       const add = document.createElement("button");
       add.textContent = "+ Add";
-      add.onclick = () => {
+      
+add.onclick = () => {
+  const alreadyAdded = titles.some(t =>
+    typeof t === "string"
+      ? t.toLowerCase() === title.toLowerCase()
+      : t.tmdb_id === item.id && t.media_type === item.media_type
+  );
+
+  if (!alreadyAdded) {
+    titles.push({
+      tmdb_id: item.id,
+      media_type: item.media_type,
+      title: title,
+      poster_path: item.poster_path,
+      overview: item.overview,
+      release_date: item.release_date || item.first_air_date
+    });
+
+    localStorage.setItem(
+      "teletommy_titles",
+      JSON.stringify(titles)
+    );
+  }
+
+  add.textContent = "Added ✓";
+  renderTitles();
+};
+
         if (!titles.some(t => t.toLowerCase() === title.toLowerCase())) {
           titles.push(title);
           localStorage.setItem("teletommy_titles", JSON.stringify(titles));
