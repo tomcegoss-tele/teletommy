@@ -402,10 +402,30 @@ function renderTitles() {
     description.textContent =
       saved.overview || "On your watchlist";
 
+    const status = document.createElement("select");
+
+["Want to Watch", "Watching", "Watched"].forEach(option => {
+  const choice = document.createElement("option");
+  choice.value = option;
+  choice.textContent = option;
+  status.appendChild(choice);
+});
+
+status.value = saved.status || "Want to Watch";
+
+status.onchange = () => {
+  saved.status = status.value;
+  titles[index] = saved;
+  localStorage.setItem(
+    "teletommy_titles",
+    JSON.stringify(titles)
+  );
+};
+
     const details = document.createElement("p");
     details.textContent = saved.release_date || "";
 
-    name.append(heading, description, details);
+    name.append(heading, description, details, status);
 
     const remove = document.createElement("button");
     remove.textContent = "Remove";
