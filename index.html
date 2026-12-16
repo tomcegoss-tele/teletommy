@@ -245,42 +245,68 @@ footer { color: #777; text-align: center; font-size: 11px; padding: 25px; }
 
   
 <section id="diary" class="hidden">
-  <h1>My Viewing Diary 🍿</h1>
-  <p class="muted">Keep track of everything you've watched.</p>
 
-  
-<div class="card">
-  <h2>Add a viewing</h2>
+<section id="diary" class="hidden">
 
-  <input id="diaryTitle" placeholder="Film or TV show title">
+  <div class="hero">
+    <small>YOUR PERSONAL CINEMA JOURNAL 🍿</small>
+    <h1>My Viewing Diary</h1>
+    <p>Every film and series you've watched, remembered in one place.</p>
+  </div>
 
-  <select id="diaryType">
-    <option value="Film">Film</option>
-    <option value="TV Series">TV Series</option>
-  </select>
+  <div class="card">
+    <h2>ADD A VIEWING 🎬</h2>
+    <p class="muted">Log something you've watched.</p>
 
-  <label for="diaryDate">Date watched</label>
-  <input id="diaryDate" type="date">
+    <input id="diaryTitle" placeholder="Film or TV show title">
 
-  <label for="diaryRating">Your rating</label>
-  <select id="diaryRating">
-    <option value="5">★★★★★ - Amazing</option>
-    <option value="4">★★★★ - Great</option>
-    <option value="3">★★★ - Good</option>
-    <option value="2">★★ - Okay</option>
-    <option value="1">★ - Not for me</option>
-  </select>
+    <select id="diaryType">
+      <option value="Film">Film</option>
+      <option value="TV Series">TV Series</option>
+    </select>
 
-  <textarea id="diaryReview" placeholder="Write your review..."></textarea>
+    <label for="diaryDate">Date watched</label>
+    <input id="diaryDate" type="date">
 
-  <button class="primary" onclick="addDiaryEntry()">SAVE TO DIARY</button>
-</div>
+    <label for="diaryRating">Your rating</label>
+    <select id="diaryRating">
+      <option value="5">★★★★★ - Amazing</option>
+      <option value="4">★★★★ - Great</option>
+      <option value="3">★★★ - Good</option>
+      <option value="2">★★ - Okay</option>
+      <option value="1">★ - Not for me</option>
+    </select>
 
-<div id="diaryEntries">
-  <p class="muted">Your viewing diary is empty. Add your first entry soon!</p>
-</div>
+    <textarea id="diaryReview" placeholder="Write your review..."></textarea>
+
+    <button class="primary" onclick="addDiaryEntry()">SAVE TO DIARY</button>
+  </div>
+
+  <div class="card">
+    <h2>MY VIEWING SUMMARY</h2>
+
+    <div class="stats-grid">
+      <div>
+        <h2 id="diaryTotalCount">0</h2>
+        <p>Titles watched</p>
+      </div>
+
+      <div>
+        <h2 id="diaryAverageRating">0.0 ★</h2>
+        <p>Average rating</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>MY VIEWING HISTORY</h2>
+  <p class="muted">Your personal collection of watched films and shows.</p>
+
+  <div id="diaryEntries">
+    <p class="muted">Your viewing diary is empty. Add your first entry soon!</p>
+  </div>
 
 </section>
+
 
 <section id="news" class="hidden">
   <h1>Entertainment News</h1>
@@ -541,10 +567,17 @@ function addDiaryEntry() {
 }
 
 function renderDiary() {
-  const area = document.getElementById("diaryEntries");
-  if (!area) return;
+const total = diaryEntries.length;
 
-  area.innerHTML = "";
+const average = total
+  ? diaryEntries.reduce((sum, entry) =>
+      sum + Number(entry.rating), 0) / total
+  : 0;
+
+document.getElementById("diaryTotalCount").textContent = total;
+
+document.getElementById("diaryAverageRating").textContent =
+  average.toFixed(1) + " ★";
 
   diaryEntries.forEach(entry => {
     const card = document.createElement("div");
