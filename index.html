@@ -202,14 +202,47 @@ footer { color: #777; text-align: center; font-size: 11px; padding: 25px; }
 </section>
 
 
+
 <section id="watchlist" class="hidden">
-  <h1>My Watchlist</h1>
-  <p>Your personal list of films and TV shows.</p>
-  <input class="search" id="titleInput" placeholder="Add a film or TV show title...">
-  <button class="primary" onclick="addTitle()">+ ADD TO WATCHLIST</button>
-  <h2>Saved titles</h2>
+
+  <div class="hero">
+    <small>YOUR PERSONAL COLLECTION 🍿</small>
+    <h1>My Watchlist</h1>
+    <p>Every film and series you're planning to enjoy, watching or have already watched.</p>
+  </div>
+
+  <div class="card">
+    <h2>MY COLLECTION</h2>
+    <div class="stats-grid">
+      <div>
+        <h2 id="watchWantCount">0</h2>
+        <p>Want to Watch</p>
+      </div>
+      <div>
+        <h2 id="watchWatchingCount">0</h2>
+        <p>Watching</p>
+      </div>
+      <div>
+        <h2 id="watchWatchedCount">0</h2>
+        <p>Watched</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>ADD SOMETHING NEW 🎬</h2>
+    <p class="muted">Found something you fancy watching?</p>
+    <input class="search" id="titleInput" placeholder="Add a film or TV show title...">
+    <button class="primary" onclick="addTitle()">+ ADD TO WATCHLIST</button>
+  </div>
+
+  <h2>MY SAVED TITLES</h2>
+  <p class="muted">Filter your collection and manage your titles below.</p>
+
   <div id="savedTitles"></div>
+
 </section>
+
   
 <section id="diary" class="hidden">
   <h1>My Viewing Diary 🍿</h1>
@@ -735,6 +768,23 @@ document.querySelectorAll("#releaseFilters button").forEach(button => {
 
   area.innerHTML = "";
 
+    const countStatus = status =>
+  titles.filter(item => {
+    const saved = typeof item === "string"
+      ? { title: item }
+      : item;
+
+    return (saved.status || "Want to Watch") === status;
+  }).length;
+
+document.getElementById("watchWantCount").textContent =
+  countStatus("Want to Watch");
+
+document.getElementById("watchWatchingCount").textContent =
+  countStatus("Watching");
+
+document.getElementById("watchWatchedCount").textContent =
+  countStatus("Watched");
   if (!titles.length) {
     area.innerHTML = '<p class="muted">Your watchlist is empty. Add your first title above!</p>';
     return;
