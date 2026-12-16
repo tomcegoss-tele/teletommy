@@ -491,7 +491,153 @@ function renderDiary() {
   });
 }
 
-function renderTitles() {
+
+async function loadReleases() {
+  const area = document.getElementById("releaseResults");
+  area.innerHTML = "<p>Loading upcoming releases...</p>";
+
+  try {
+    const response = await fetch(
+      `${SUPABASE_URL}/functions/v1/tmdb-releases`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_PUBLISHABLE_KEY,
+          "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+        },
+        body: JSON.stringify({})
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Could not load releases");
+    }
+
+    window.releaseData = data;
+    renderReleaseItems("All");
+
+  } catch (error) {
+    area.textContent = "Could not load releases: " + error.message;
+  }
+}
+
+function renderReleaseItems(filter) {
+  const area = document.getElementById("releaseResults");
+  const data = window.releaseData;
+
+  if (!area || !data) return;
+
+  area.innerHTML = "";
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  let items = [];
+
+  if (filter === "All" || filter === "Films") {
+    items.push(...(data.movies || []).map(item => ({
+      ...item,
+      type: "Film",
+      date: item.release_date
+    })));
+  }
+
+  if (filter === "All" || filter === "TV Shows") {
+    items.push(...(data.shows || []).map(item => ({
+      ...item,
+      type: "TV Show",
+      date: item.first_air_date
+    })));
+  }
+
+  items.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+
+  if (!items.length) {
+    area.textContent = "No releases found.";
+    return;
+  }
+
+  items.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "card item";
+
+    const poster = document.createElement("div");
+    poster.className = "poster";
+
+    if (item.poster_path) {
+      const img = document.createElement("img");
+      img.src = `https://image.tmdb.org/t/p/w185${item.poster_path}`;
+      img.style.width = "100%";
+      img.style.height = "100%";
+      img.style.objectFit = "cover";
+      img.style.borderRadius = "7px";
+      poster.appendChild(img);
+    } else {
+      poster.textContent = "🎬";
+    }
+
+    const info = document.createElement("div");
+    info.style.flex = "1";
+
+    const heading = document.createElement("h3");
+    heading.textContent = item.title || item.name || "Untitled";
+
+    const type = document.createElement("p");
+    type.textContent = item.type;
+
+    const date = document.createElement("p");
+    const releaseDate = item.date
+      ? new Date(item.date + "T00:00:00")
+      : null;
+
+    date.textContent = releaseDate
+      ? (item.type === "Film" ? "UK release: " : "First aired: ") +
+        releaseDate.toLocaleDateString("en-GB")
+      : "Date unavailable";
+
+    const countdown = document.createElement("p");
+
+    if (releaseDate && item.type === "Film") {
+      const days = Math.ceil(
+        (releaseDate - today) / (1000 * 60 * 60 * 24)
+      );
+
+      countdown.textContent = days > 0
+        ? `${days} days to go!`
+        : days === 0
+          ? "Out today!"
+          : "Already released";
+    } else {
+      countdown.textContent = "Currently airing";
+    }
+
+    const description = document.createElement("p");
+    description.textContent = item.overview || "No description available.";
+
+    info.append(heading, type, date, countdown, description);
+    card.append(poster, info);
+    area.appendChild(card);
+  });
+}
+
+document.querySelectorAll("#releaseFilters button").forEach(button => {
+  button.onclick = () => {
+    document.querySelectorAll("#releaseFilters button").forEach(b =>
+      b.classList.remove("primary")
+    );
+
+    button.classList.add("primary");
+    renderReleaseItems(button.textContent.trim() === "TV SHOWS"
+      ? "TV Shows"
+      : button.textContent.trim() === "FILMS"
+        ? "Films"
+        : "All");
+  };
+});
+  function renderTitles() {
   const area = document.getElementById("savedTitles");
   if (!area) return;
 
