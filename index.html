@@ -156,21 +156,51 @@ footer { color: #777; text-align: center; font-size: 11px; padding: 25px; }
 
 
 <main>
+
 <section id="home">
   <div class="hero">
-    <small>WELCOME TO TELETOMMY</small>
-    <h1>Your next favourite is waiting.</h1>
-    <p>Keep track of the films and shows you love, all in one place.</p>
-    <button class="primary" onclick="showPage('watchlist')">VIEW MY WATCHLIST</button>
+    <small>WELCOME TO TELETOMMY 🍿</small>
+    <h1>Your next favourite starts here.</h1>
+    <p>Your personal home for everything film and TV.</p>
+    <button class="primary" onclick="showSearch()">DISCOVER SOMETHING NEW</button>
   </div>
-  <h2>🎬 Your entertainment hub</h2>
-  <p>Search for films and TV shows, build your watchlist and keep your viewing organised.</p>
-  <h2>Coming soon to TeleTommy</h2>
-  <div class="card">📅 Release dates and countdowns</div>
-  <div class="card">⭐ Your own ratings and reviews</div>
-  <div class="card">📺 Releases on your streaming services</div>
-  <div class="card">📰 News and trailers for your favourites</div>
+
+  <h2>YOUR ENTERTAINMENT HUB</h2>
+  <p class="muted">Everything you love, all in one place.</p>
+
+  <div class="card">
+    <h3>🎬 Find your next favourite</h3>
+    <p>Search thousands of films and TV shows.</p>
+    <button class="primary" onclick="showSearch()">SEARCH FILMS & TV</button>
+  </div>
+
+  <h2>MY TELETOMMY</h2>
+
+  <div class="card">
+    <h3>🎥 My Watchlist</h3>
+    <p><strong id="homeWatchlistCount">0</strong> titles saved</p>
+    <button onclick="showPage('watchlist')">OPEN WATCHLIST</button>
+  </div>
+
+  <div class="card">
+    <h3>📅 Upcoming Releases</h3>
+    <p>See what's coming to cinemas and TV.</p>
+    <button onclick="showPage('releases')">VIEW RELEASES</button>
+  </div>
+
+  <div class="card">
+    <h3>🍿 My Viewing Diary</h3>
+    <p><strong id="homeDiaryCount">0</strong> viewing entries</p>
+    <button onclick="showPage('diary')">OPEN DIARY</button>
+  </div>
+
+  <div class="card">
+    <h3>⭐ My Reviews</h3>
+    <p>Your ratings, thoughts and favourites.</p>
+    <button onclick="showPage('reviews')">VIEW REVIEWS</button>
+  </div>
 </section>
+
 
 <section id="watchlist" class="hidden">
   <h1>My Watchlist</h1>
@@ -275,7 +305,22 @@ function showPage(page) {
   document.querySelectorAll("nav button").forEach(b =>
     b.classList.toggle("active", b.dataset.page === page)
   );
+
+function updateHomeStats() {
+  const watchlistCount = document.getElementById("homeWatchlistCount");
+  const diaryCount = document.getElementById("homeDiaryCount");
+
+  if (watchlistCount) {
+    watchlistCount.textContent = titles.length;
+  }
+
+  if (diaryCount) {
+    diaryCount.textContent = diaryEntries.length;
+  }
+}
+  
   renderTitles();
+  updateHomeStats();
 
   if (page === "releases") {
     loadReleases();
