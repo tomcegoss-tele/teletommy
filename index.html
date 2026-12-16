@@ -554,7 +554,15 @@ function renderReleaseItems(filter) {
     })));
   }
 
-  items.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+if (filter === "TV Shows") {
+  items.sort((a, b) =>
+    (b.popularity || 0) - (a.popularity || 0)
+  );
+} else {
+  items.sort((a, b) =>
+    (a.date || "").localeCompare(b.date || "")
+  );
+}
 
   if (!items.length) {
     area.textContent = "No releases found.";
