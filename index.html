@@ -265,6 +265,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_C0DlBVEmowwYub7pNp7MRA_89kETgNN
 
 let titles = JSON.parse(localStorage.getItem("teletommy_titles") || "[]");
 
+
 function showPage(page) {
   document.querySelectorAll("main section").forEach(s => s.classList.add("hidden"));
   document.getElementById(page).classList.remove("hidden");
@@ -272,8 +273,14 @@ function showPage(page) {
     b.classList.toggle("active", b.dataset.page === page)
   );
   renderTitles();
+
+  if (page === "releases") {
+    loadReleases();
+  }
+
   window.scrollTo(0,0);
 }
+
 document.querySelectorAll("nav button").forEach(button => {
   button.addEventListener("click", () => showPage(button.dataset.page));
 });
