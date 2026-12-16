@@ -626,8 +626,29 @@ if (filter === "TV Shows") {
     const description = document.createElement("p");
     description.textContent = item.overview || "No description available.";
 
-    info.append(heading, type, date, countdown, description);
-    card.append(poster, info);
+    // UK streaming services
+const streaming = document.createElement("p");
+
+if (item.watch_providers && item.watch_providers.length > 0) {
+  streaming.textContent = "Available on: " +
+    item.watch_providers.map(provider => provider.name).join(", ");
+} else {
+  streaming.textContent = "Streaming details not yet announced";
+}
+
+streaming.style.color = "#e50914";
+streaming.style.fontWeight = "bold";
+
+info.append(
+  heading,
+  type,
+  date,
+  countdown,
+  description,
+  streaming
+);
+
+card.append(poster, info);
     area.appendChild(card);
   });
 }
