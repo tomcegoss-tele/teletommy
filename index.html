@@ -644,22 +644,49 @@ async function addDiaryEntryWithPoster() {
   }
 }
 
+
+
 function renderDiary() {
-const total = diaryEntries.length;
+  const area = document.getElementById("diaryEntries");
+  if (!area) return;
 
-const average = total
-  ? diaryEntries.reduce((sum, entry) =>
-      sum + Number(entry.rating), 0) / total
-  : 0;
+  area.innerHTML = "";
 
-document.getElementById("diaryTotalCount").textContent = total;
+  const total = diaryEntries.length;
 
-document.getElementById("diaryAverageRating").textContent =
-  average.toFixed(1) + " ★";
+  const average = total
+    ? diaryEntries.reduce((sum, entry) =>
+        sum + Number(entry.rating), 0) / total
+    : 0;
+
+  document.getElementById("diaryTotalCount").textContent = total;
+  document.getElementById("diaryAverageRating").textContent =
+    average.toFixed(1) + " ★";
+
+  if (!total) {
+    area.innerHTML =
+      '<p class="muted">Your viewing diary is empty. Add your first entry soon!</p>';
+    return;
+  }
 
   diaryEntries.forEach(entry => {
     const card = document.createElement("div");
     card.className = "card item";
+
+    const poster = document.createElement("div");
+    poster.className = "poster";
+
+    if (entry.poster_path) {
+      const img = document.createElement("img");
+      img.src = `https://image.tmdb.org/t/p/w185${entry.poster_path}`;
+      img.style.width = "100%";
+      img.style.height = "100%";
+      img.style.objectFit = "cover";
+      img.style.borderRadius = "7px";
+      poster.appendChild(img);
+    } else {
+      poster.textContent = "🎬";
+    }
 
     const info = document.createElement("div");
     info.style.flex = "1";
@@ -671,14 +698,15 @@ document.getElementById("diaryAverageRating").textContent =
     details.textContent = `${entry.type} · ${entry.date}`;
 
     const stars = document.createElement("p");
-    stars.textContent = "★".repeat(Number(entry.rating)) +
+    stars.textContent =
+      "★".repeat(Number(entry.rating)) +
       "☆".repeat(5 - Number(entry.rating));
 
     const review = document.createElement("p");
     review.textContent = entry.review || "No review added.";
 
     info.append(heading, details, stars, review);
-    card.appendChild(info);
+    card.append(poster, info);
     area.appendChild(card);
   });
 }
