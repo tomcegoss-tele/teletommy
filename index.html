@@ -524,6 +524,7 @@ async function loadReleases() {
   }
 }
 
+
 function renderReleaseItems(filter) {
   const area = document.getElementById("releaseResults");
   const data = window.releaseData;
@@ -594,24 +595,24 @@ function renderReleaseItems(filter) {
       : null;
 
     date.textContent = releaseDate
-      ? (item.type === "Film" ? "UK release: " : "First aired: ") +
+      ? (item.type === "Film" ? "UK cinema release: " : "Premiere date: ") +
         releaseDate.toLocaleDateString("en-GB")
       : "Date unavailable";
 
     const countdown = document.createElement("p");
 
-    if (releaseDate && item.type === "Film") {
+    if (releaseDate && !isNaN(releaseDate.getTime())) {
       const days = Math.ceil(
         (releaseDate - today) / (1000 * 60 * 60 * 24)
       );
 
       countdown.textContent = days > 0
-        ? `${days} days to go!`
+        ? `${days} days until release!`
         : days === 0
           ? "Out today!"
-          : "Already released";
+          : "Already premiered";
     } else {
-      countdown.textContent = "Currently airing";
+      countdown.textContent = "Release date not confirmed";
     }
 
     const description = document.createElement("p");
