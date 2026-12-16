@@ -1,1 +1,157 @@
 
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+
+  try {
+    if (req.method !== "POST") {
+      return new Response(
+        JSON.stringify({ error: "Use POST" }),
+        {
+          status: 405,
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        }
+      );
+    }
+
+    const token = Deno.env.get("TMDB_READ_ACCESS_TOKEN");
+
+    if (!token) {
+      throw new Error("TMDB token is missing");
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+    const nextYear = `${new Date().getFullYear() + 1}-12-31`;
+
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/json"
+    };
+
+    // UK upcoming cinema films
+    const movieUrl = new URL(
+      "https://api.themoviedb.org/3/movie/upcoming"
+    );
+    movieUrl.searchParams.set("language", "en-GB");
+    movieUrl.searchParams.set("region", "GB");
+    movieUrl.searchParams.set("page", "1");
+
+    // Upcoming TV premieres worldwide
+    const tvUrl = new URL(
+      "https://api.themoviedb.org/3/discover/tv"
+    );
+    tvUrl.searchParams.set("language", "en-GB");
+    tvUrl.searchParams.set("sort_by", "first_air_date.asc");
+    tvUrl.searchParams.set("first_air_date.gte", today);
+    tvUrl.searchParams.set("first_air_date.lte", nextYear);
+    tvUrl.searchParams.set("include_null_first_air_dates", "false");
+    tvUrl.searchParams.set("page", "1");
+
+    const [movieResponse, tvResponse] = await Promise.all([
+      fetch(movieUrl, { headers }),
+      fetch(tvUrl, { headers })
+    ]);
+
+    if (!movieResponse.ok || !tvResponse.ok) {
+      throw new Error("TMDB release lookup failed");
+    }
+
+    const [movies, shows] = await Promise.all([
+      movieResponse.json(),
+      tvResponse.json()
+    ]);
+
+    // Add UK streaming information to each title
+    async function addUKAvailability(item: any, mediaType: string) {
+      const url = new URL(
+        `https://api.themoviedb.org/3/${mediaType}/${item.id}/watch/providers`
+      );
+
+      const response = await fetch(url, { headers });
+
+      if (!response.ok) {
+        return { ...item, watch_providers: [], watch_link: null };
+      }
+
+      const data = await response.json();
+      const uk = data.results?.GB;
+
+      const providers = [
+        ...(uk?.flatrate || []),
+        ...(uk?.free || []),
+        ...(uk?.ads || []),
+        ...(uk?.rent || []),
+        ...(uk?.buy || [])
+      ];
+
+      const uniqueProviders = [
+        ...new Map(
+          providers.map((provider: any) => [
+            provider.provider_id,
+            {
+              id: provider.provider_id,
+              name: provider.provider_name,
+              logo: provider.logo_path
+            }
+          ])
+        ).values()
+      ];
+
+      return {
+        ...item,
+        watch_providers: uniqueProviders,
+        watch_link: uk?.link || null
+      };
+    }
+
+    const moviesWithAvailability = await Promise.all(
+      (movies.results || []).map((item: any) =>
+        addUKAvailability(item, "movie")
+      )
+    );
+
+    const showsWithAvailability = await Promise.all(
+      (shows.results || []).map((item: any) =>
+        addUKAvailability(item, "tv")
+      )
+    );
+
+    return new Response(
+      JSON.stringify({
+        movies: moviesWithAvailability,
+        shows: showsWithAvailability,
+        checked_on: today
+      }),
+      {
+        headers: {
+          ...corsHeaders,
+          "Content-Type": "application/json"
+        }
+      }
+    );
+
+  } catch (error) {
+    console.error(error);
+
+    return new Response(
+      JSON.stringify({
+        error: "Could not load upcoming releases."
+      }),
+      {
+        status: 500,
+        headers: {
+          ...corsHeaders,
+          "Content-Type": "application/json"
+        }
+      }
+    );
+  }
+});
+
