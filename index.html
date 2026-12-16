@@ -276,9 +276,9 @@ footer { color: #777; text-align: center; font-size: 11px; padding: 25px; }
 
     <textarea id="diaryReview" placeholder="Write your review..."></textarea>
 
-    <button class="primary" onclick="addDiaryEntry()">SAVE TO DIARY</button>
-  </div>
-
+   <button class="primary" onclick="addDiaryEntryWithPoster()">SAVE TO DIARY</button>
+ <div>
+   
   <div class="card">
     <h2>MY VIEWING SUMMARY</h2>
 
@@ -561,6 +561,87 @@ function addDiaryEntry() {
 
   renderDiary();
   alert("Saved to your viewing diary!");
+}
+
+
+  
+async function addDiaryEntryWithPoster() {
+  const title = document.getElementById("diaryTitle").value.trim();
+  const type = document.getElementById("diaryType").value;
+  const date = document.getElementById("diaryDate").value;
+  const rating = document.getElementById("diaryRating").value;
+  const review = document.getElementById("diaryReview").value.trim();
+
+  if (!title || !date) {
+    alert("Please enter a title and watched date.");
+    return;
+  }
+
+  const button = document.querySelector("#diary button.primary");
+  button.disabled = true;
+  button.textContent = "FINDING POSTER...";
+
+  try {
+    const response = await fetch(
+      `${SUPABASE_URL}/functions/v1/tmdb-search`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_PUBLISHABLE_KEY,
+          "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+        },
+        body: JSON.stringify({ query: title })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Search failed");
+    }
+
+    const mediaType = type === "Film" ? "movie" : "tv";
+    const matches = (data.results || []).filter(
+      item => item.media_type === mediaType
+    );
+
+    const match = matches.find(item =>
+      (item.title || item.name || "").toLowerCase() === title.toLowerCase()
+    ) || matches[0];
+
+    diaryEntries.unshift({
+      title,
+      type,
+      date,
+      rating,
+      review,
+      poster_path: match?.poster_path || null,
+      tmdb_id: match?.id || null,
+      media_type: mediaType
+    });
+
+    localStorage.setItem(
+      "teletommy_diary",
+      JSON.stringify(diaryEntries)
+    );
+
+    document.getElementById("diaryTitle").value = "";
+    document.getElementById("diaryReview").value = "";
+
+    renderDiary();
+    updateHomeStats();
+
+    alert(match?.poster_path
+      ? "Saved to your diary with its poster! 🍿"
+      : "Saved to your diary. No poster was available for that title.");
+
+  } catch (error) {
+    alert("Could not find the poster. Please try again.");
+  } finally {
+    button.disabled = false;
+    button.textContent = "SAVE TO DIARY";
+  }
 }
 
 function renderDiary() {
