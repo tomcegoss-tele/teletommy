@@ -633,11 +633,25 @@ if (item.watch_providers && item.watch_providers.length > 0) {
   streaming.textContent = "Available on: " +
     item.watch_providers.map(provider => provider.name).join(", ");
 } else {
-  streaming.textContent = "Streaming details not yet announced";
+streaming.textContent = "UK streaming platform not listed yet — check back soon.";
 }
 
 streaming.style.color = "#e50914";
 streaming.style.fontWeight = "bold";
+
+    if (item.watch_link) {
+  const watchLink = document.createElement("a");
+  watchLink.href = item.watch_link;
+  watchLink.textContent = "Where to watch";
+  watchLink.target = "_blank";
+  watchLink.rel = "noopener noreferrer";
+  watchLink.style.display = "block";
+  watchLink.style.marginTop = "6px";
+  watchLink.style.color = "#ffffff";
+  watchLink.style.textDecoration = "underline";
+
+  streaming.appendChild(watchLink);
+    }
 
 info.append(
   heading,
