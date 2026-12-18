@@ -2,462 +2,758 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
   <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#e50914">
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090909">
-<title>TeleTommy</title>
-<style>
-:root {
-  --red: #e32636;
-  --bg: #090909;
-  --panel: #171717;
-  --muted: #aaa;
-  --white: #fff;
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--white);
-  font-family: Arial, sans-serif;
-}
-header {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 18px 16px 12px;
-}
-.logo {
-  width: 43px;
-  height: 43px;
-  border: 2px solid var(--red);
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  font-size: 25px;
-}
-.brand { font-size: 23px; font-weight: 800; letter-spacing: .5px; }
-.brand span { color: var(--red); }
-.tagline { color: var(--muted); font-size: 10px; margin-top: 3px; }
-.actions { margin-left: auto; display: flex; gap: 15px; font-size: 22px; }
-nav {
-  display: flex;
-  gap: 23px;
-  overflow-x: auto;
-  padding: 13px 16px;
-  border-bottom: 1px solid #292929;
-  scrollbar-width: none;
-}
-nav button {
-  background: none;
-  border: 0;
-  color: #999;
-  font-weight: bold;
-  font-size: 12px;
-  white-space: nowrap;
-  padding: 0 0 8px;
-}
-nav button.active { color: white; border-bottom: 2px solid var(--red); }
-main { padding: 20px 16px 45px; max-width: 760px; margin: auto; }
-h1 { font-size: 25px; margin: 5px 0 8px; }
-h2 { font-size: 17px; margin: 25px 0 13px; }
-p { color: var(--muted); line-height: 1.5; }
-.hero {
-  background: linear-gradient(120deg,#361014,#171717 75%);
-  border: 1px solid #512026;
-  padding: 23px;
-  border-radius: 16px;
-  margin: 12px 0 24px;
-}
-.hero small { color: #ff9da5; font-weight: bold; letter-spacing: 1px; }
-.hero h1 { font-size: 27px; margin: 12px 0 5px; }
-.primary {
-  background: var(--red);
-  border: 0;
-  border-radius: 8px;
-  color: white;
-  padding: 12px 16px;
-  font-weight: bold;
-  margin-top: 8px;
-}
-.search {
-  width: 100%;
-  background: var(--panel);
-  border: 1px solid #393939;
-  border-radius: 9px;
-  padding: 14px;
-  color: white;
-  font-size: 15px;
-}
-.card {
-  background: var(--panel);
-  border: 1px solid #292929;
-  padding: 14px;
-  border-radius: 12px;
-  margin-bottom: 11px;
-}
-.item { display: flex; gap: 13px; align-items: center; }
-.poster {
-  width: 58px;
-  height: 76px;
-  flex-shrink: 0;
-  border-radius: 7px;
-  background: #292929;
-  display: grid;
-  place-items: center;
-  font-size: 27px;
-}
-.item h3 { font-size: 15px; margin: 0 0 5px; }
-.item p { font-size: 12px; margin: 0; }
-.item button {
-  margin-left: auto;
-  background: #292929;
-  border: 0;
-  border-radius: 7px;
-  padding: 9px;
-  color: white;
-}
-.muted { color: var(--muted); font-size: 13px; }
-.hidden { display: none; }
-.service {
-  display: flex;
-  justify-content: space-between;
-  padding: 14px 2px;
-  border-bottom: 1px solid #292929;
-}
-.service input { accent-color: var(--red); width: 19px; height: 19px; }
-footer { color: #777; text-align: center; font-size: 11px; padding: 25px; }
-</style>
+  <title>TeleTommy</title>
+
+  <style>
+    :root {
+      --red: #e32636;
+      --bg: #090909;
+      --panel: #171717;
+      --muted: #aaa;
+      --white: #fff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--white);
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 15px 16px 12px;
+    }
+
+    .logo {
+      width: 43px;
+      height: 43px;
+      border: 2px solid var(--red);
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 25px;
+    }
+
+    .brand {
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: .5px;
+    }
+
+    .brand span { color: var(--red); }
+
+    .tagline {
+      color: var(--muted);
+      font-size: 10px;
+      margin-top: 3px;
+    }
+
+    .actions {
+      margin-left: auto;
+      display: flex;
+      gap: 15px;
+    }
+
+    .actions button {
+      background: none;
+      border: 0;
+      color: white;
+      font-size: 24px;
+      padding: 5px;
+    }
+
+    nav {
+      display: flex;
+      gap: 23px;
+      overflow-x: auto;
+      padding: 13px 16px;
+      border-bottom: 1px solid #292929;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    nav button {
+      background: none;
+      border: 0;
+      color: #999;
+      font-weight: bold;
+      font-size: 12px;
+      white-space: nowrap;
+      padding: 0 0 8px;
+      cursor: pointer;
+    }
+
+    nav button.active {
+      color: white;
+      border-bottom: 2px solid var(--red);
+    }
+
+    main {
+      padding: 20px 16px 45px;
+      max-width: 760px;
+      margin: auto;
+    }
+
+    h1 { font-size: 25px; margin: 5px 0 8px; }
+    h2 { font-size: 17px; margin: 20px 0 13px; }
+    h3 { font-size: 16px; }
+
+    p {
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .hero {
+      background: linear-gradient(120deg, #361014, #171717 75%);
+      border: 1px solid #512026;
+      padding: 23px;
+      border-radius: 16px;
+      margin: 12px 0 24px;
+    }
+
+    .hero small {
+      color: #ff9da5;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .hero h1 { font-size: 27px; margin: 12px 0 5px; }
+
+    .primary {
+      background: var(--red);
+      border: 0;
+      border-radius: 8px;
+      color: white;
+      padding: 12px 16px;
+      font-weight: bold;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .search, input, select, textarea {
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid #393939;
+      border-radius: 9px;
+      padding: 13px;
+      color: white;
+      font-size: 15px;
+      margin: 6px 0 12px;
+    }
+
+    textarea {
+      min-height: 95px;
+      resize: vertical;
+      font-family: Arial, sans-serif;
+    }
+
+    label {
+      display: block;
+      color: #ddd;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid #292929;
+      padding: 14px;
+      border-radius: 12px;
+      margin-bottom: 11px;
+    }
+
+    .item {
+      display: flex;
+      gap: 13px;
+      align-items: center;
+    }
+
+    .poster {
+      width: 65px;
+      height: 88px;
+      flex-shrink: 0;
+      border-radius: 7px;
+      background: #292929;
+      display: grid;
+      place-items: center;
+      font-size: 27px;
+      overflow: hidden;
+    }
+
+    .poster img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .item h3 { font-size: 15px; margin: 0 0 5px; }
+    .item p { font-size: 12px; margin: 4px 0; }
+
+    .item button {
+      background: #292929;
+      border: 0;
+      border-radius: 7px;
+      padding: 9px;
+      color: white;
+      cursor: pointer;
+    }
+
+    .muted { color: var(--muted); font-size: 13px; }
+    .hidden { display: none !important; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stats-grid h2 {
+      font-size: 23px;
+      margin: 8px 0 3px;
+      color: white;
+    }
+
+    .stats-grid p { margin: 0; font-size: 12px; }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    .filter-bar button {
+      background: #292929;
+      color: white;
+      border: 0;
+      border-radius: 7px;
+      padding: 9px 12px;
+    }
+
+    .filter-bar button.primary { background: var(--red); }
+
+    .service {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 2px;
+      border-bottom: 1px solid #292929;
+    }
+
+    .service input {
+      accent-color: var(--red);
+      width: 19px;
+      height: 19px;
+      margin: 0;
+    }
+
+    .streaming {
+      color: #ff6b76;
+      font-weight: bold;
+      font-size: 12px;
+    }
+
+    footer {
+      color: #777;
+      text-align: center;
+      font-size: 11px;
+      padding: 25px;
+    }
+  </style>
 </head>
+
 <body>
+
 <header>
   <div class="logo">🍿</div>
+
   <div>
     <div class="brand">Tele<span>Tommy</span></div>
     <div class="tagline">YOUR WORLD OF FILM & TV</div>
   </div>
+
   <div class="actions">
-    <span onclick="showSearch()" role="button">⌕</span>
-    <span onclick="alert('Notifications will be added soon!')" role="button">♧</span>
+    <button type="button" onclick="showSearch()" aria-label="Search">⌕</button>
+    <button type="button" onclick="showNotifications()" aria-label="Notifications">♧</button>
   </div>
 </header>
 
-
 <nav>
-  <button class="active" data-page="home">HOME</button>
-  <button data-page="watchlist">WATCHLIST</button>
-  <button data-page="releases">RELEASES</button>
-  <button data-page="diary">DIARY</button>
-  <button data-page="news">NEWS</button>
-  <button data-page="reviews">REVIEWS</button>
+  <button type="button" class="active" data-page="home">HOME</button>
+  <button type="button" data-page="watchlist">WATCHLIST</button>
+  <button type="button" data-page="releases">RELEASES</button>
+  <button type="button" data-page="diary">DIARY</button>
+  <button type="button" data-page="news">NEWS</button>
+  <button type="button" data-page="reviews">REVIEWS</button>
 </nav>
-
 
 <main>
 
-<section id="home">
-  <div class="hero">
-    <small>WELCOME TO TELETOMMY 🍿</small>
-    <h1>Your next favourite starts here.</h1>
-    <p>Your personal home for everything film and TV.</p>
-    <button class="primary" onclick="showSearch()">DISCOVER SOMETHING NEW</button>
-  </div>
-
-  <h2>YOUR ENTERTAINMENT HUB</h2>
-  <p class="muted">Everything you love, all in one place.</p>
-
-  <div class="card">
-    <h3>🎬 Find your next favourite</h3>
-    <p>Search thousands of films and TV shows.</p>
-  <button class="primary" onclick="searchTMDB()">SEARCH FILMS & TV</button>
-  </div>
-  
-  <h2>MY TELETOMMY</h2>
-
-  <div class="card">
-    <h3>🎥 My Watchlist</h3>
-    <p><strong id="homeWatchlistCount">0</strong> titles saved</p>
-    <button onclick="showPage('watchlist')">OPEN WATCHLIST</button>
-  </div>
-
-  <div class="card">
-    <h3>📅 Upcoming Releases</h3>
-    <p>See what's coming to cinemas and TV.</p>
-    <button onclick="showPage('releases')">VIEW RELEASES</button>
-  </div>
-
-  <div class="card">
-    <h3>🍿 My Viewing Diary</h3>
-    <p><strong id="homeDiaryCount">0</strong> viewing entries</p>
-    <button onclick="showPage('diary')">OPEN DIARY</button>
-  </div>
-
-  <div class="card">
-    <h3>⭐ My Reviews</h3>
-    <p>Your ratings, thoughts and favourites.</p>
-    <button onclick="showPage('reviews')">VIEW REVIEWS</button>
-  </div>
-</section>
-
-
-
-<section id="watchlist" class="hidden">
-
-  <div class="hero">
-    <small>YOUR PERSONAL COLLECTION 🍿</small>
-    <h1>My Watchlist</h1>
-    <p>Every film and series you're planning to enjoy, watching or have already watched.</p>
-  </div>
-
- <div class="card">
-    <h2>ADD SOMETHING NEW 🎬</h2>
-    <p class="muted">Found something you fancy watching?</p>
-    <input class="search" id="titleInput" placeholder="Add a film or TV show title...">
-    <button class="primary" onclick="addTitle()">+ ADD TO WATCHLIST</button>
-  </div>
-  
-  <div class="card">
-    <h2>MY COLLECTION</h2>
-    <div class="stats-grid">
-      <div>
-        <h2 id="watchWantCount">0</h2>
-        <p>Want to Watch</p>
-      </div>
-      <div>
-        <h2 id="watchWatchingCount">0</h2>
-        <p>Watching</p>
-      </div>
-      <div>
-        <h2 id="watchWatchedCount">0</h2>
-        <p>Watched</p>
-      </div>
-    </div>
-  </div>
-
-  <h2>MY SAVED TITLES</h2>
-  <p class="muted">Filter your collection and manage your titles below.</p>
-
-  <div id="savedTitles"></div>
-
-</section>
-
-<section id="diary" class="hidden">
-
-  <div class="hero">
-    <small>YOUR PERSONAL CINEMA JOURNAL 🍿</small>
-    <h1>My Viewing Diary</h1>
-    <p>Every film and series you've watched, remembered in one place.</p>
-  </div>
-
-  <div class="card">
-    <h2>ADD A VIEWING 🎬</h2>
-    <p class="muted">Log something you've watched.</p>
-
-    <input id="diaryTitle" placeholder="Film or TV show title">
-
-    <select id="diaryType">
-      <option value="Film">Film</option>
-      <option value="TV Series">TV Series</option>
-    </select>
-
-    <label for="diaryDate">Date watched</label>
-    <input id="diaryDate" type="date">
-
-    <label for="diaryRating">Your rating</label>
-    <select id="diaryRating">
-      <option value="5">★★★★★ - Amazing</option>
-      <option value="4">★★★★ - Great</option>
-      <option value="3">★★★ - Good</option>
-      <option value="2">★★ - Okay</option>
-      <option value="1">★ - Not for me</option>
-    </select>
-
-    <textarea id="diaryReview" placeholder="Write your review..."></textarea>
-
-   <button class="primary" onclick="addDiaryEntryWithPoster()">SAVE TO DIARY</button>
- <div>
-   
-  <div class="card">
-    <h2>MY VIEWING SUMMARY</h2>
-
-    <div class="stats-grid">
-      <div>
-        <h2 id="diaryTotalCount">0</h2>
-        <p>Titles watched</p>
-      </div>
-
-      <div>
-        <h2 id="diaryAverageRating">0.0 ★</h2>
-        <p>Average rating</p>
-      </div>
-    </div>
-  </div>
-
-   
-<div class="card">
-  <h2>📊 MY MONTHLY STATS</h2>
-
-  <div class="stats-grid">
-    <div>
-      <h2 id="monthlyCount">0</h2>
-      <p>Watched this month</p>
+  <section id="home">
+    <div class="hero">
+      <small>WELCOME TO TELETOMMY 🍿</small>
+      <h1>Your next favourite starts here.</h1>
+      <p>Your personal home for everything film and TV.</p>
+      <button class="primary" onclick="showSearch()">DISCOVER SOMETHING NEW</button>
     </div>
 
-    <div>
-      <h2 id="monthlyAverage">0.0 ★</h2>
-      <p>Monthly average</p>
+    <h2>YOUR ENTERTAINMENT HUB</h2>
+    <p class="muted">Everything you love, all in one place.</p>
+
+    <div class="card">
+      <h3>🎬 Find your next favourite</h3>
+      <p>Search thousands of films and TV shows.</p>
+      <button class="primary" onclick="showSearch()">SEARCH FILMS & TV</button>
     </div>
-  </div>
 
-  <h3>🏆 My top-rated titles</h3>
-  <div id="topRatedTitles">
-    <p class="muted">Your favourites will appear here.</p>
-  </div>
-</div>
+    <h2>MY TELETOMMY</h2>
 
-  <h2>MY VIEWING HISTORY</h2>
-  <p class="muted">Your personal collection of watched films and shows.</p>
+    <div class="card">
+      <h3>🎥 My Watchlist</h3>
+      <p><strong id="homeWatchlistCount">0</strong> titles saved</p>
+      <button class="primary" onclick="showPage('watchlist')">OPEN WATCHLIST</button>
+    </div>
 
-  <div id="diaryEntries">
-    <p class="muted">Your viewing diary is empty. Add your first entry soon!</p>
-  </div>
+    <div class="card">
+      <h3>📅 Upcoming Releases</h3>
+      <p>See what's coming to cinemas and TV.</p>
+      <button class="primary" onclick="showPage('releases')">VIEW RELEASES</button>
+    </div>
 
-</section>
+    <div class="card">
+      <h3>🍿 My Viewing Diary</h3>
+      <p><strong id="homeDiaryCount">0</strong> viewing entries</p>
+      <button class="primary" onclick="showPage('diary')">OPEN DIARY</button>
+    </div>
 
+    <div class="card">
+      <h3>⭐ My Reviews</h3>
+      <p>Your ratings, thoughts and favourites.</p>
+      <button class="primary" onclick="showPage('reviews')">VIEW REVIEWS</button>
+    </div>
+  </section>
 
-<section id="news" class="hidden">
-  <h1>Entertainment News</h1>
-  <p>News and trailers based on the films and shows you follow.</p>
-  <div class="card">📰 Personalised entertainment news is coming soon.</div>
-  <div class="card">▶ Trailers and release announcements are coming soon.</div>
-</section>
+  <section id="watchlist" class="hidden">
+    <div class="hero">
+      <small>YOUR PERSONAL COLLECTION 🍿</small>
+      <h1>My Watchlist</h1>
+      <p>Every film and series you're planning to enjoy, watching or have already watched.</p>
+    </div>
 
+    <div class="card">
+      <h2>ADD SOMETHING NEW 🎬</h2>
+      <p class="muted">Found something you fancy watching?</p>
+      <input id="titleInput" placeholder="Add a film or TV show title...">
+      <button class="primary" onclick="addTitle()">+ ADD TO WATCHLIST</button>
+    </div>
 
-<section id="releases" class="hidden">
-  <h1>Upcoming Releases 🎬</h1>
-  <p class="muted">Keep track of what's coming next.</p>
+    <div class="card">
+      <h2>MY COLLECTION</h2>
+      <div class="stats-grid">
+        <div>
+          <h2 id="watchWantCount">0</h2>
+          <p>Want to Watch</p>
+        </div>
+        <div>
+          <h2 id="watchWatchingCount">0</h2>
+          <p>Watching</p>
+        </div>
+        <div>
+          <h2 id="watchWatchedCount">0</h2>
+          <p>Watched</p>
+        </div>
+      </div>
+    </div>
 
-  <div id="releaseFilters">
-    <button class="primary">ALL</button>
-    <button>FILMS</button>
-    <button>TV SHOWS</button>
-  </div>
+    <h2>MY SAVED TITLES</h2>
+    <p class="muted">Filter your collection and manage your titles below.</p>
+    <div id="savedTitles"></div>
+  </section>
 
-  <div id="releaseResults">
-    <p class="muted">Your upcoming releases will appear here.</p>
-  </div>
-</section>
+  <section id="releases" class="hidden">
+    <div class="hero">
+      <small>COMING SOON 🍿</small>
+      <h1>Upcoming Releases</h1>
+      <p>Keep track of what's coming to cinemas and TV.</p>
+    </div>
 
+    <div id="releaseFilters" class="filter-bar">
+      <button type="button" class="primary" data-filter="All">ALL</button>
+      <button type="button" data-filter="Films">FILMS</button>
+      <button type="button" data-filter="TV Shows">TV SHOWS</button>
+    </div>
 
-<section id="reviews" class="hidden">
-  <h1>My Reviews</h1>
-  <p>Your viewing diary and personal ratings.</p>
-  <div class="card">⭐ Your reviews and ratings will appear here.</div>
-  <div class="card">🏆 Your annual viewing recap is coming soon.</div>
-</section>
+    <div id="releaseResults">
+      <p class="muted">Your upcoming releases will appear here.</p>
+    </div>
+  </section>
 
-<section id="searchPage" class="hidden">
-  <h1>Search</h1>
-  <p>For now, add a title to your watchlist by typing its name.</p>
-  <input class="search" id="searchInput" placeholder="Search films and TV...">
-  <button class="primary" onclick="searchTMDB()"<button class="primary" onclick="searchTMDB()">SEARCH FILMS & TV</button>
-<div id="searchResults"></div>
-</section>
+  <section id="diary" class="hidden">
+    <div class="hero">
+      <small>YOUR PERSONAL CINEMA JOURNAL 🍿</small>
+      <h1>My Viewing Diary</h1>
+      <p>Every film and series you've watched, remembered in one place.</p>
+    </div>
+
+    <div class="card">
+      <h2>ADD A VIEWING 🎬</h2>
+      <p class="muted">Log something you've watched.</p>
+
+      <input id="diaryTitle" placeholder="Film or TV show title">
+
+      <label for="diaryType">Type</label>
+      <select id="diaryType">
+        <option value="Film">Film</option>
+        <option value="TV Series">TV Series</option>
+      </select>
+
+      <label for="diaryDate">Date watched</label>
+      <input id="diaryDate" type="date">
+
+      <label for="diaryRating">Your rating</label>
+      <select id="diaryRating">
+        <option value="5">★★★★★ - Amazing</option>
+        <option value="4">★★★★ - Great</option>
+        <option value="3">★★★ - Good</option>
+        <option value="2">★★ - Okay</option>
+        <option value="1">★ - Not for me</option>
+      </select>
+
+      <label for="diaryReview">Your review</label>
+      <textarea id="diaryReview" placeholder="Write your review..."></textarea>
+
+      <button id="diarySaveButton" class="primary" onclick="addDiaryEntryWithPoster()">SAVE TO DIARY</button>
+    </div>
+
+    <div class="card">
+      <h2>MY VIEWING SUMMARY</h2>
+      <div class="stats-grid">
+        <div>
+          <h2 id="diaryTotalCount">0</h2>
+          <p>Titles watched</p>
+        </div>
+        <div>
+          <h2 id="diaryAverageRating">0.0 ★</h2>
+          <p>Average rating</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📊 MY MONTHLY STATS</h2>
+      <div class="stats-grid">
+        <div>
+          <h2 id="monthlyCount">0</h2>
+          <p>Watched this month</p>
+        </div>
+        <div>
+          <h2 id="monthlyAverage">0.0 ★</h2>
+          <p>Monthly average</p>
+        </div>
+      </div>
+
+      <h3>🏆 My top-rated titles</h3>
+      <div id="topRatedTitles">
+        <p class="muted">Your favourites will appear here.</p>
+      </div>
+    </div>
+
+    <h2>MY VIEWING HISTORY</h2>
+    <p class="muted">Your personal collection of watched films and shows.</p>
+    <div id="diaryEntries"></div>
+  </section>
+
+  <section id="searchPage" class="hidden">
+    <div class="hero">
+      <small>FIND YOUR NEXT FAVOURITE</small>
+      <h1>Search Films & TV</h1>
+      <p>Discover films and television series.</p>
+    </div>
+
+    <input class="search" id="searchInput" placeholder="Search films and TV...">
+    <button class="primary" id="searchButton" onclick="searchTMDB()">SEARCH FILMS & TV</button>
+    <div id="searchResults"></div>
+  </section>
+
+  <section id="news" class="hidden">
+    <h1>Entertainment News</h1>
+    <p>News and trailers based on the films and shows you follow.</p>
+    <div class="card">📰 Personalised entertainment news is coming soon.</div>
+    <div class="card">▶ Trailers and release announcements are coming soon.</div>
+  </section>
+
+  <section id="reviews" class="hidden">
+    <h1>My Reviews</h1>
+    <p>Your viewing diary and personal ratings.</p>
+    <div class="card">⭐ Your reviews and ratings are recorded in your viewing diary.</div>
+    <div class="card">🏆 Your annual viewing recap is coming soon.</div>
+  </section>
+
 </main>
 
 <footer>TELETOMMY · YOUR WORLD OF FILM & TV</footer>
 
 <script>
+"use strict";
 
+/* SUPABASE CONNECTION
+   Keep your existing project URL.
+   Replace the placeholder below with your existing publishable key.
+*/
 const SUPABASE_URL = "https://qhzwlphtwslkfcmylkki.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_C0DlBVEmowwYub7pNp7MRA_89kETgNN";
 
 let titles = JSON.parse(localStorage.getItem("teletommy_titles") || "[]");
+let diaryEntries = JSON.parse(localStorage.getItem("teletommy_diary") || "[]");
+
+window.releaseData = null;
+window.watchlistFilter = "All";
 
 
-
-function updateHomeStats() {
-  const watchlistCount = document.getElementById("homeWatchlistCount");
-  const diaryCount = document.getElementById("homeDiaryCount");
-
-  if (watchlistCount) {
-    watchlistCount.textContent = titles.length;
-  }
-
-  if (diaryCount) {
-    diaryCount.textContent = diaryEntries.length;
-  }
-}
+/* NAVIGATION */
 
 function showPage(page) {
-  document.querySelectorAll("main section").forEach(s => s.classList.add("hidden"));
-  document.getElementById(page).classList.remove("hidden");
+  const target = document.getElementById(page);
+  if (!target) return;
 
-  document.querySelectorAll("nav button").forEach(b =>
-    b.classList.toggle("active", b.dataset.page === page)
-  );
+  document.querySelectorAll("main section").forEach(section => {
+    section.classList.add("hidden");
+  });
+
+  target.classList.remove("hidden");
+
+  document.querySelectorAll("nav button").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === page);
+  });
 
   renderTitles();
   updateHomeStats();
 
-  if (page === "diary") {
-    renderDiary();
-  }
-
-  if (page === "releases") {
-    loadReleases();
-  }
+  if (page === "diary") renderDiary();
+  if (page === "releases") loadReleases();
 
   window.scrollTo(0, 0);
 }
 
 document.querySelectorAll("nav button").forEach(button => {
-  button.addEventListener("click", () => showPage(button.dataset.page));
+  button.addEventListener("click", () => {
+    showPage(button.dataset.page);
+  });
 });
 
 function showSearch() {
   showPage("searchPage");
 }
 
+function showNotifications() {
+  alert("Notifications will be added soon! 🍿");
+}
+
+
+/* HOME STATISTICS */
+
+function updateHomeStats() {
+  const watchlistCount = document.getElementById("homeWatchlistCount");
+  const diaryCount = document.getElementById("homeDiaryCount");
+
+  if (watchlistCount) watchlistCount.textContent = titles.length;
+  if (diaryCount) diaryCount.textContent = diaryEntries.length;
+}
+
+
+/* WATCHLIST */
+
 function addTitle() {
   const input = document.getElementById("titleInput");
   const value = input.value.trim();
-  if (!value) return;
-  if (!titles.some(t => t.toLowerCase() === value.toLowerCase())) {
-    titles.push(value);
-    localStorage.setItem("teletommy_titles", JSON.stringify(titles));
+
+  if (!value) {
+    alert("Please enter a title.");
+    return;
   }
+
+  const alreadyAdded = titles.some(item => {
+    const saved = typeof item === "string" ? { title: item } : item;
+    return saved.title.toLowerCase() === value.toLowerCase();
+  });
+
+  if (alreadyAdded) {
+    alert("That title is already in your watchlist.");
+    return;
+  }
+
+  titles.push({
+    title: value,
+    status: "Want to Watch"
+  });
+
+  localStorage.setItem("teletommy_titles", JSON.stringify(titles));
   input.value = "";
+
   renderTitles();
+  updateHomeStats();
 }
-function searchAdd() {
-  const input = document.getElementById("searchInput");
-  document.getElementById("titleInput").value = input.value;
-  input.value = "";
-  addTitle();
-  showPage("watchlist");
+
+function removeTitle(index) {
+  titles.splice(index, 1);
+  localStorage.setItem("teletommy_titles", JSON.stringify(titles));
+  renderTitles();
+  updateHomeStats();
 }
-  
+
+function renderTitles() {
+  const area = document.getElementById("savedTitles");
+  if (!area) return;
+
+  area.innerHTML = "";
+
+  const normalise = item =>
+    typeof item === "string" ? { title: item } : item;
+
+  const countStatus = status =>
+    titles.filter(item => (normalise(item).status || "Want to Watch") === status).length;
+
+  document.getElementById("watchWantCount").textContent = countStatus("Want to Watch");
+  document.getElementById("watchWatchingCount").textContent = countStatus("Watching");
+  document.getElementById("watchWatchedCount").textContent = countStatus("Watched");
+
+  if (!titles.length) {
+    area.textContent = "Your watchlist is empty. Add your first title above!";
+    area.className = "muted";
+    return;
+  }
+
+  area.className = "";
+
+  const filterBar = document.createElement("div");
+  filterBar.className = "filter-bar";
+
+  ["All", "Want to Watch", "Watching", "Watched"].forEach(status => {
+    const button = document.createElement("button");
+    button.textContent = status;
+
+    if (window.watchlistFilter === status) button.className = "primary";
+
+    button.onclick = () => {
+      window.watchlistFilter = status;
+      renderTitles();
+    };
+
+    filterBar.appendChild(button);
+  });
+
+  area.appendChild(filterBar);
+
+  titles.forEach((item, index) => {
+    const saved = normalise(item);
+    const statusValue = saved.status || "Want to Watch";
+
+    if (window.watchlistFilter !== "All" && statusValue !== window.watchlistFilter) {
+      return;
+    }
+
+    const card = document.createElement("div");
+    card.className = "card item";
+
+    const poster = document.createElement("div");
+    poster.className = "poster";
+
+    if (saved.poster_path) {
+      const img = document.createElement("img");
+      img.src = "https://image.tmdb.org/t/p/w185" + saved.poster_path;
+      img.alt = saved.title + " poster";
+      poster.appendChild(img);
+    } else {
+      poster.textContent = "🎬";
+    }
+
+    const info = document.createElement("div");
+    info.style.flex = "1";
+
+    const heading = document.createElement("h3");
+    heading.textContent = saved.title || "Untitled";
+
+    const description = document.createElement("p");
+    description.textContent = saved.overview || "On your watchlist";
+
+    const release = document.createElement("p");
+    release.textContent = saved.release_date || "";
+
+    const status = document.createElement("select");
+
+    ["Want to Watch", "Watching", "Watched"].forEach(option => {
+      const choice = document.createElement("option");
+      choice.value = option;
+      choice.textContent = option;
+      status.appendChild(choice);
+    });
+
+    status.value = statusValue;
+
+    status.onchange = () => {
+      saved.status = status.value;
+      titles[index] = saved;
+      localStorage.setItem("teletommy_titles", JSON.stringify(titles));
+      renderTitles();
+      updateHomeStats();
+    };
+
+    info.append(heading, description, release, status);
+
+    const remove = document.createElement("button");
+    remove.textContent = "Remove";
+    remove.onclick = () => removeTitle(index);
+
+    card.append(poster, info, remove);
+    area.appendChild(card);
+  });
+}
+
+
+/* TMDB SEARCH */
+
 async function searchTMDB() {
   const input = document.getElementById("searchInput");
   const results = document.getElementById("searchResults");
+  const button = document.getElementById("searchButton");
   const query = input.value.trim();
 
-  if (!query) return;
+  if (!query) {
+    results.textContent = "Please enter a film or TV title to search.";
+    return;
+  }
 
-  results.innerHTML = "<p>Searching films and TV shows...</p>";
+  if (SUPABASE_PUBLISHABLE_KEY.includes("PASTE_YOUR")) {
+    results.textContent = "Please add your existing Supabase publishable key to the code first.";
+    return;
+  }
+
+  results.textContent = "Searching films and TV shows...";
+  button.disabled = true;
 
   try {
     const response = await fetch(
-      `${SUPABASE_URL}/functions/v1/tmdb-search`,
+      SUPABASE_URL + "/functions/v1/tmdb-search",
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "apikey": SUPABASE_PUBLISHABLE_KEY,
-          "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+          "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY
         },
         body: JSON.stringify({ query })
       }
@@ -465,15 +761,12 @@ async function searchTMDB() {
 
     const data = await response.json();
 
-    if (!response.ok) {
-      throw new Error(data.error || "Search failed");
-    }
+    if (!response.ok) throw new Error(data.error || "Search failed");
 
     results.innerHTML = "";
 
-    const matches = (data.results || []).filter(
-      item => item.media_type === "movie" ||
-              item.media_type === "tv"
+    const matches = (data.results || []).filter(item =>
+      item.media_type === "movie" || item.media_type === "tv"
     );
 
     if (!matches.length) {
@@ -484,6 +777,7 @@ async function searchTMDB() {
     matches.forEach(item => {
       const title = item.title || item.name || "Untitled";
       const date = item.release_date || item.first_air_date || "Date unavailable";
+
       const card = document.createElement("div");
       card.className = "card item";
 
@@ -492,11 +786,8 @@ async function searchTMDB() {
 
       if (item.poster_path) {
         const img = document.createElement("img");
-        img.src = `https://image.tmdb.org/t/p/w185${item.poster_path}`;
-        img.style.width = "100%";
-        img.style.height = "100%";
-        img.style.objectFit = "cover";
-        img.style.borderRadius = "7px";
+        img.src = "https://image.tmdb.org/t/p/w185" + item.poster_path;
+        img.alt = title + " poster";
         poster.appendChild(img);
       } else {
         poster.textContent = "🎬";
@@ -510,135 +801,112 @@ async function searchTMDB() {
 
       const description = document.createElement("p");
       description.textContent =
-        `${item.media_type === "movie" ? "Film" : "TV series"} · ${date}`;
+        (item.media_type === "movie" ? "Film" : "TV series") + " · " + date;
+
+      const overview = document.createElement("p");
+      overview.textContent = item.overview || "No description available.";
 
       const add = document.createElement("button");
       add.textContent = "+ Add";
-      
-add.onclick = () => {
-  const alreadyAdded = titles.some(t =>
-    typeof t === "string"
-      ? t.toLowerCase() === title.toLowerCase()
-      : t.tmdb_id === item.id && t.media_type === item.media_type
-  );
 
-  if (!alreadyAdded) {
-    titles.push({
-      tmdb_id: item.id,
-      media_type: item.media_type,
-      title: title,
-      poster_path: item.poster_path,
-      overview: item.overview,
-      release_date: item.release_date || item.first_air_date
-    });
+      add.onclick = () => {
+        const alreadyAdded = titles.some(saved => {
+          if (typeof saved === "string") {
+            return saved.toLowerCase() === title.toLowerCase();
+          }
 
-    localStorage.setItem(
-      "teletommy_titles",
-      JSON.stringify(titles)
-    );
-  }
+          return saved.tmdb_id === item.id &&
+                 saved.media_type === item.media_type;
+        });
 
-  add.textContent = "Added ✓";
-  renderTitles();
-};
+        if (alreadyAdded) {
+          add.textContent = "Already added";
+          return;
+        }
 
-  
+        titles.push({
+          tmdb_id: item.id,
+          media_type: item.media_type,
+          title,
+          poster_path: item.poster_path,
+          overview: item.overview,
+          release_date: date,
+          status: "Want to Watch"
+        });
 
-     const overview = document.createElement("p");
-overview.textContent = item.overview || "No description available.";
-info.append(heading, description, overview);
+        localStorage.setItem("teletommy_titles", JSON.stringify(titles));
+        add.textContent = "Added ✓";
+        renderTitles();
+        updateHomeStats();
+      };
+
+      info.append(heading, description, overview);
       card.append(poster, info, add);
       results.appendChild(card);
     });
 
   } catch (error) {
     results.textContent = "Search error: " + error.message;
+  } finally {
+    button.disabled = false;
   }
 }
 
 
-let diaryEntries = JSON.parse(
-  localStorage.getItem("teletommy_diary") || "[]"
-);
+/* VIEWING DIARY */
 
-function addDiaryEntry() {
-  const title = document.getElementById("diaryTitle").value.trim();
-  const type = document.getElementById("diaryType").value;
-  const date = document.getElementById("diaryDate").value;
-  const rating = document.getElementById("diaryRating").value;
-  const review = document.getElementById("diaryReview").value.trim();
-
-  if (!title || !date) {
-    alert("Please enter a title and watched date.");
-    return;
-  }
-
-  diaryEntries.unshift({
-    title,
-    type,
-    date,
-    rating,
-    review
-  });
-
-  localStorage.setItem(
-    "teletommy_diary",
-    JSON.stringify(diaryEntries)
-  );
-
-  document.getElementById("diaryTitle").value = "";
-  document.getElementById("diaryReview").value = "";
-
-  renderDiary();
-  alert("Saved to your viewing diary!");
-}
-
-
-  
 async function addDiaryEntryWithPoster() {
   const title = document.getElementById("diaryTitle").value.trim();
   const type = document.getElementById("diaryType").value;
   const date = document.getElementById("diaryDate").value;
   const rating = document.getElementById("diaryRating").value;
   const review = document.getElementById("diaryReview").value.trim();
+  const button = document.getElementById("diarySaveButton");
 
   if (!title || !date) {
     alert("Please enter a title and watched date.");
     return;
   }
 
-  const button = document.querySelector("#diary button.primary");
   button.disabled = true;
   button.textContent = "FINDING POSTER...";
 
+  let posterPath = null;
+  let tmdbId = null;
+  const mediaType = type === "Film" ? "movie" : "tv";
+
   try {
-    const response = await fetch(
-      `${SUPABASE_URL}/functions/v1/tmdb-search`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_PUBLISHABLE_KEY,
-          "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
-        },
-        body: JSON.stringify({ query: title })
+    if (!SUPABASE_PUBLISHABLE_KEY.includes("PASTE_YOUR")) {
+      const response = await fetch(
+        SUPABASE_URL + "/functions/v1/tmdb-search",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_PUBLISHABLE_KEY,
+            "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY
+          },
+          body: JSON.stringify({ query: title })
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok) {
+        const matches = (data.results || []).filter(item =>
+          item.media_type === mediaType
+        );
+
+        const match = matches.find(item =>
+          (item.title || item.name || "").toLowerCase() === title.toLowerCase()
+        ) || matches[0];
+
+        if (match) {
+          posterPath = match.poster_path || null;
+          tmdbId = match.id || null;
+        }
       }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Search failed");
     }
-
-    const mediaType = type === "Film" ? "movie" : "tv";
-    const matches = (data.results || []).filter(
-      item => item.media_type === mediaType
-    );
-
-    const match = matches.find(item =>
-      (item.title || item.name || "").toLowerCase() === title.toLowerCase()
-    ) || matches[0];
 
     diaryEntries.unshift({
       title,
@@ -646,34 +914,50 @@ async function addDiaryEntryWithPoster() {
       date,
       rating,
       review,
-      poster_path: match?.poster_path || null,
-      tmdb_id: match?.id || null,
+      poster_path: posterPath,
+      tmdb_id: tmdbId,
       media_type: mediaType
     });
 
-    localStorage.setItem(
-      "teletommy_diary",
-      JSON.stringify(diaryEntries)
-    );
+    localStorage.setItem("teletommy_diary", JSON.stringify(diaryEntries));
 
     document.getElementById("diaryTitle").value = "";
     document.getElementById("diaryReview").value = "";
 
     renderDiary();
+    updateHomeStats();
 
-    alert(match?.poster_path
+    alert(posterPath
       ? "Saved to your diary with its poster! 🍿"
       : "Saved to your diary. No poster was available for that title.");
 
   } catch (error) {
-    alert("Poster error: " + error.message);
-  }
+    alert("Poster lookup failed, but your diary entry has been saved.");
+
+    diaryEntries.unshift({
+      title,
+      type,
+      date,
+      rating,
+      review,
+      poster_path: null,
+      tmdb_id: null,
+      media_type: mediaType
+    });
+
+    localStorage.setItem("teletommy_diary", JSON.stringify(diaryEntries));
+
+    document.getElementById("diaryTitle").value = "";
+    document.getElementById("diaryReview").value = "";
+
+    renderDiary();
+    updateHomeStats();
+
   } finally {
     button.disabled = false;
     button.textContent = "SAVE TO DIARY";
   }
 }
-
 
 
 function updateMonthlyStats() {
@@ -687,12 +971,9 @@ function updateMonthlyStats() {
            date.getFullYear() === currentYear;
   });
 
-  document.getElementById("monthlyCount").textContent =
-    thisMonth.length;
+  document.getElementById("monthlyCount").textContent = thisMonth.length;
 
-  const ratedEntries = thisMonth.filter(entry =>
-    Number(entry.rating) > 0
-  );
+  const ratedEntries = thisMonth.filter(entry => Number(entry.rating) > 0);
 
   const average = ratedEntries.length
     ? ratedEntries.reduce((total, entry) =>
@@ -707,14 +988,24 @@ function updateMonthlyStats() {
     .sort((a, b) => Number(b.rating) - Number(a.rating))
     .slice(0, 5);
 
-  document.getElementById("topRatedTitles").innerHTML =
-    topRated.length
-      ? topRated.map(entry =>
-          `<p>${entry.title} — ${Number(entry.rating).toFixed(1)} ★</p>`
-        ).join("")
-      : '<p class="muted">Add some ratings to see your favourites.</p>';
-}
+  const topArea = document.getElementById("topRatedTitles");
+  topArea.innerHTML = "";
 
+  if (!topRated.length) {
+    topArea.textContent = "Add some ratings to see your favourites.";
+    topArea.className = "muted";
+    return;
+  }
+
+  topArea.className = "";
+
+  topRated.forEach(entry => {
+    const line = document.createElement("p");
+    line.textContent = entry.title + " — " +
+      Number(entry.rating).toFixed(1) + " ★";
+    topArea.appendChild(line);
+  });
+}
 
 
 function renderDiary() {
@@ -724,9 +1015,12 @@ function renderDiary() {
   area.innerHTML = "";
 
   const total = diaryEntries.length;
-  const average = total
-    ? diaryEntries.reduce((sum, entry) =>
-        sum + Number(entry.rating || 0), 0) / total
+
+  const rated = diaryEntries.filter(entry => Number(entry.rating) > 0);
+
+  const average = rated.length
+    ? rated.reduce((sum, entry) =>
+        sum + Number(entry.rating), 0) / rated.length
     : 0;
 
   document.getElementById("diaryTotalCount").textContent = total;
@@ -734,9 +1028,11 @@ function renderDiary() {
     average.toFixed(1) + " ★";
 
   if (!total) {
-    area.innerHTML =
-      '<p class="muted">Your viewing diary is empty. Add your first entry soon!</p>';
+    area.textContent = "Your viewing diary is empty. Add your first entry soon!";
+    area.className = "muted";
   } else {
+    area.className = "";
+
     diaryEntries.forEach(entry => {
       const card = document.createElement("div");
       card.className = "card item";
@@ -746,11 +1042,8 @@ function renderDiary() {
 
       if (entry.poster_path) {
         const img = document.createElement("img");
-        img.src = `https://image.tmdb.org/t/p/w185${entry.poster_path}`;
-        img.style.width = "100%";
-        img.style.height = "100%";
-        img.style.objectFit = "cover";
-        img.style.borderRadius = "7px";
+        img.src = "https://image.tmdb.org/t/p/w185" + entry.poster_path;
+        img.alt = entry.title + " poster";
         poster.appendChild(img);
       } else {
         poster.textContent = "🎬";
@@ -763,13 +1056,12 @@ function renderDiary() {
       heading.textContent = entry.title;
 
       const details = document.createElement("p");
-      details.textContent = `${entry.type || ""} · ${entry.date || ""}`;
+      details.textContent = (entry.type || "") + " · " + (entry.date || "");
 
       const rating = Math.max(0, Math.min(5, Number(entry.rating) || 0));
 
       const stars = document.createElement("p");
-      stars.textContent =
-        "★".repeat(rating) + "☆".repeat(5 - rating);
+      stars.textContent = "★".repeat(rating) + "☆".repeat(5 - rating);
 
       const review = document.createElement("p");
       review.textContent = entry.review || "No review added.";
@@ -784,43 +1076,34 @@ function renderDiary() {
 }
 
 
-    const info = document.createElement("div");
-    info.style.flex = "1";
-
-    const heading = document.createElement("h3");
-    heading.textContent = entry.title;
-
-    const details = document.createElement("p");
-    details.textContent = `${entry.type} · ${entry.date}`;
-
-    const stars = document.createElement("p");
-    stars.textContent =
-      "★".repeat(Number(entry.rating)) +
-      "☆".repeat(5 - Number(entry.rating));
-
-    const review = document.createElement("p");
-    review.textContent = entry.review || "No review added.";
-
-    info.append(heading, details, stars, review);
-    card.append(poster, info);
-    area.appendChild(card);
-  });
-}
-
+/* UPCOMING RELEASES */
 
 async function loadReleases() {
   const area = document.getElementById("releaseResults");
-  area.innerHTML = "<p>Loading upcoming releases...</p>";
+
+  if (!area) return;
+
+  if (window.releaseData) {
+    renderReleaseItems("All");
+    return;
+  }
+
+  if (SUPABASE_PUBLISHABLE_KEY.includes("PASTE_YOUR")) {
+    area.textContent = "Please add your existing Supabase publishable key to the code first.";
+    return;
+  }
+
+  area.textContent = "Loading upcoming releases...";
 
   try {
     const response = await fetch(
-      `${SUPABASE_URL}/functions/v1/tmdb-releases`,
+      SUPABASE_URL + "/functions/v1/tmdb-releases",
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "apikey": SUPABASE_PUBLISHABLE_KEY,
-          "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+          "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY
         },
         body: JSON.stringify({})
       }
@@ -828,9 +1111,7 @@ async function loadReleases() {
 
     const data = await response.json();
 
-    if (!response.ok) {
-      throw new Error(data.error || "Could not load releases");
-    }
+    if (!response.ok) throw new Error(data.error || "Could not load releases");
 
     window.releaseData = data;
     renderReleaseItems("All");
@@ -870,15 +1151,9 @@ function renderReleaseItems(filter) {
     })));
   }
 
-if (filter === "TV Shows") {
-  items.sort((a, b) =>
-    (b.popularity || 0) - (a.popularity || 0)
-  );
-} else {
   items.sort((a, b) =>
     (a.date || "").localeCompare(b.date || "")
   );
-}
 
   if (!items.length) {
     area.textContent = "No releases found.";
@@ -894,11 +1169,8 @@ if (filter === "TV Shows") {
 
     if (item.poster_path) {
       const img = document.createElement("img");
-      img.src = `https://image.tmdb.org/t/p/w185${item.poster_path}`;
-      img.style.width = "100%";
-      img.style.height = "100%";
-      img.style.objectFit = "cover";
-      img.style.borderRadius = "7px";
+      img.src = "https://image.tmdb.org/t/p/w185" + item.poster_path;
+      img.alt = (item.title || item.name || "Title") + " poster";
       poster.appendChild(img);
     } else {
       poster.textContent = "🎬";
@@ -913,12 +1185,12 @@ if (filter === "TV Shows") {
     const type = document.createElement("p");
     type.textContent = item.type;
 
-    const date = document.createElement("p");
     const releaseDate = item.date
       ? new Date(item.date + "T00:00:00")
       : null;
 
-    date.textContent = releaseDate
+    const date = document.createElement("p");
+    date.textContent = releaseDate && !isNaN(releaseDate.getTime())
       ? (item.type === "Film" ? "UK cinema release: " : "Premiere date: ") +
         releaseDate.toLocaleDateString("en-GB")
       : "Date unavailable";
@@ -931,7 +1203,7 @@ if (filter === "TV Shows") {
       );
 
       countdown.textContent = days > 0
-        ? `${days} days until release!`
+        ? days + " days until release!"
         : days === 0
           ? "Out today!"
           : "Already premiered";
@@ -942,202 +1214,56 @@ if (filter === "TV Shows") {
     const description = document.createElement("p");
     description.textContent = item.overview || "No description available.";
 
-    // UK streaming services
-const streaming = document.createElement("p");
+    const streaming = document.createElement("p");
+    streaming.className = "streaming";
 
-if (item.watch_providers && item.watch_providers.length > 0) {
-  streaming.textContent = "Available on: " +
-    item.watch_providers.map(provider => provider.name).join(", ");
-} else {
-streaming.textContent = "UK streaming platform not listed yet — check back soon.";
-}
-
-streaming.style.color = "#e50914";
-streaming.style.fontWeight = "bold";
-
-    if (item.watch_link) {
-  const watchLink = document.createElement("a");
-  watchLink.href = item.watch_link;
-  watchLink.textContent = "Where to watch";
-  watchLink.target = "_blank";
-  watchLink.rel = "noopener noreferrer";
-  watchLink.style.display = "block";
-  watchLink.style.marginTop = "6px";
-  watchLink.style.color = "#ffffff";
-  watchLink.style.textDecoration = "underline";
-
-  streaming.appendChild(watchLink);
+    if (item.watch_providers && item.watch_providers.length) {
+      streaming.textContent = "Available on: " +
+        item.watch_providers.map(provider => provider.name).join(", ");
+    } else {
+      streaming.textContent =
+        "UK streaming platform not listed yet — check back soon.";
     }
 
-info.append(
-  heading,
-  type,
-  date,
-  countdown,
-  description,
-  streaming
-);
+    info.append(heading, type, date, countdown, description, streaming);
 
-card.append(poster, info);
+    if (item.watch_link) {
+      const link = document.createElement("a");
+      link.href = item.watch_link;
+      link.textContent = "Where to watch";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.style.color = "white";
+      link.style.display = "block";
+      link.style.marginTop = "7px";
+      info.appendChild(link);
+    }
+
+    card.append(poster, info);
     area.appendChild(card);
   });
 }
 
+
+/* RELEASE FILTER BUTTONS */
+
 document.querySelectorAll("#releaseFilters button").forEach(button => {
-  button.onclick = () => {
-    document.querySelectorAll("#releaseFilters button").forEach(b =>
-      b.classList.remove("primary")
-    );
+  button.addEventListener("click", () => {
+    document.querySelectorAll("#releaseFilters button").forEach(item => {
+      item.classList.remove("primary");
+    });
 
     button.classList.add("primary");
-    renderReleaseItems(button.textContent.trim() === "TV SHOWS"
-      ? "TV Shows"
-      : button.textContent.trim() === "FILMS"
-        ? "Films"
-        : "All");
-  };
-});
-  function renderTitles() {
-  const area = document.getElementById("savedTitles");
-  if (!area) return;
-
-  area.innerHTML = "";
-
-    const countStatus = status =>
-  titles.filter(item => {
-    const saved = typeof item === "string"
-      ? { title: item }
-      : item;
-
-    return (saved.status || "Want to Watch") === status;
-  }).length;
-
-document.getElementById("watchWantCount").textContent =
-  countStatus("Want to Watch");
-
-document.getElementById("watchWatchingCount").textContent =
-  countStatus("Watching");
-
-document.getElementById("watchWatchedCount").textContent =
-  countStatus("Watched");
-  if (!titles.length) {
-    area.innerHTML = '<p class="muted">Your watchlist is empty. Add your first title above!</p>';
-    return;
-  }
-
-  
-const filterBar = document.createElement("div");
-filterBar.style.display = "flex";
-filterBar.style.flexWrap = "wrap";
-filterBar.style.gap = "8px";
-filterBar.style.marginBottom = "15px";
-
-["All", "Want to Watch", "Watching", "Watched"].forEach(status => {
-  const button = document.createElement("button");
-  button.textContent = status;
-
-  button.onclick = () => {
-    window.watchlistFilter = status;
-    renderTitles();
-  };
-
-  if ((window.watchlistFilter || "All") === status) {
-    button.className = "primary";
-  }
-
-  filterBar.appendChild(button);
-});
-
-area.appendChild(filterBar);
-
-const filter = window.watchlistFilter || "All";
-
-const visibleTitles = titles
-  .map((item, index) => ({ item, index }))
-  .filter(({ item }) => {
-    const saved = typeof item === "string"
-      ? { title: item }
-      : item;
-
-    return filter === "All" ||
-      (saved.status || "Want to Watch") === filter;
+    renderReleaseItems(button.dataset.filter);
   });
-  
-  visibleTitles.forEach(({ item, index }) => {
-    const saved = typeof item === "string"
-      ? { title: item }
-      : item;
-
-    const card = document.createElement("div");
-    card.className = "card item";
-
-    const poster = document.createElement("div");
-    poster.className = "poster";
-
-    if (saved.poster_path) {
-      const img = document.createElement("img");
-      img.src = `https://image.tmdb.org/t/p/w185${saved.poster_path}`;
-      img.style.width = "100%";
-      img.style.height = "100%";
-      img.style.objectFit = "cover";
-      img.style.borderRadius = "7px";
-      poster.appendChild(img);
-    } else {
-      poster.textContent = "🎬";
-    }
-
-    const name = document.createElement("div");
-    name.style.flex = "1";
-
-    const heading = document.createElement("h3");
-    heading.textContent = saved.title;
-
-    const description = document.createElement("p");
-    description.textContent =
-      saved.overview || "On your watchlist";
-
-    const status = document.createElement("select");
-
-["Want to Watch", "Watching", "Watched"].forEach(option => {
-  const choice = document.createElement("option");
-  choice.value = option;
-  choice.textContent = option;
-  status.appendChild(choice);
 });
 
-status.value = saved.status || "Want to Watch";
 
-status.onchange = () => {
-  saved.status = status.value;
-  titles[index] = saved;
-  localStorage.setItem(
-    "teletommy_titles",
-    JSON.stringify(titles)
-  );
-};
-
-    const details = document.createElement("p");
-    details.textContent = saved.release_date || "";
-
-    name.append(heading, description, details, status);
-
-    const remove = document.createElement("button");
-    remove.textContent = "Remove";
-    remove.onclick = () => removeTitle(index);
-
-    card.append(poster, name, remove);
-    area.append(card);
-  });
-}
+/* STARTUP */
 
 renderTitles();
-  renderDiary();
-
-function removeTitle(index) {
-  titles.splice(index,1);
-  localStorage.setItem("teletommy_titles", JSON.stringify(titles));
-  renderTitles();
-}
+renderDiary();
+updateHomeStats();
 
 </script>
 </body>
