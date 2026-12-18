@@ -716,6 +716,7 @@ function updateMonthlyStats() {
 }
 
 
+
 function renderDiary() {
   const area = document.getElementById("diaryEntries");
   if (!area) return;
@@ -723,10 +724,9 @@ function renderDiary() {
   area.innerHTML = "";
 
   const total = diaryEntries.length;
-
   const average = total
     ? diaryEntries.reduce((sum, entry) =>
-        sum + Number(entry.rating), 0) / total
+        sum + Number(entry.rating || 0), 0) / total
     : 0;
 
   document.getElementById("diaryTotalCount").textContent = total;
@@ -737,17 +737,45 @@ function renderDiary() {
     area.innerHTML =
       '<p class="muted">Your viewing diary is empty. Add your first entry soon!</p>';
   } else {
-    diaryEntries.forEach((entry, index) => {
+    diaryEntries.forEach(entry => {
       const card = document.createElement("div");
-      card.className = "card";
+      card.className = "card item";
 
-      card.innerHTML = `
-        <h3>${entry.title}</h3>
-        <p>${entry.date || ""} · ${entry.type || ""}</p>
-        <p>${Number(entry.rating).toFixed(1)} ★</p>
-        <p>${entry.review || ""}</p>
-      `;
+      const poster = document.createElement("div");
+      poster.className = "poster";
 
+      if (entry.poster_path) {
+        const img = document.createElement("img");
+        img.src = `https://image.tmdb.org/t/p/w185${entry.poster_path}`;
+        img.style.width = "100%";
+        img.style.height = "100%";
+        img.style.objectFit = "cover";
+        img.style.borderRadius = "7px";
+        poster.appendChild(img);
+      } else {
+        poster.textContent = "🎬";
+      }
+
+      const info = document.createElement("div");
+      info.style.flex = "1";
+
+      const heading = document.createElement("h3");
+      heading.textContent = entry.title;
+
+      const details = document.createElement("p");
+      details.textContent = `${entry.type || ""} · ${entry.date || ""}`;
+
+      const rating = Math.max(0, Math.min(5, Number(entry.rating) || 0));
+
+      const stars = document.createElement("p");
+      stars.textContent =
+        "★".repeat(rating) + "☆".repeat(5 - rating);
+
+      const review = document.createElement("p");
+      review.textContent = entry.review || "No review added.";
+
+      info.append(heading, details, stars, review);
+      card.append(poster, info);
       area.appendChild(card);
     });
   }
@@ -755,25 +783,6 @@ function renderDiary() {
   updateMonthlyStats();
 }
 
-
-  diaryEntries.forEach(entry => {
-    const card = document.createElement("div");
-    card.className = "card item";
-
-    const poster = document.createElement("div");
-    poster.className = "poster";
-
-    if (entry.poster_path) {
-      const img = document.createElement("img");
-      img.src = `https://image.tmdb.org/t/p/w185${entry.poster_path}`;
-      img.style.width = "100%";
-      img.style.height = "100%";
-      img.style.objectFit = "cover";
-      img.style.borderRadius = "7px";
-      poster.appendChild(img);
-    } else {
-      poster.textContent = "🎬";
-    }
 
     const info = document.createElement("div");
     info.style.flex = "1";
