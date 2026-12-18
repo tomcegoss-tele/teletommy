@@ -377,12 +377,6 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_C0DlBVEmowwYub7pNp7MRA_89kETgNN
 let titles = JSON.parse(localStorage.getItem("teletommy_titles") || "[]");
 
 
-function showPage(page) {
-  document.querySelectorAll("main section").forEach(s => s.classList.add("hidden"));
-  document.getElementById(page).classList.remove("hidden");
-  document.querySelectorAll("nav button").forEach(b =>
-    b.classList.toggle("active", b.dataset.page === page)
-  );
 
 function updateHomeStats() {
   const watchlistCount = document.getElementById("homeWatchlistCount");
@@ -396,23 +390,37 @@ function updateHomeStats() {
     diaryCount.textContent = diaryEntries.length;
   }
 }
-  
+
+function showPage(page) {
+  document.querySelectorAll("main section").forEach(s => s.classList.add("hidden"));
+  document.getElementById(page).classList.remove("hidden");
+
+  document.querySelectorAll("nav button").forEach(b =>
+    b.classList.toggle("active", b.dataset.page === page)
+  );
+
   renderTitles();
   updateHomeStats();
+
+  if (page === "diary") {
+    renderDiary();
+  }
 
   if (page === "releases") {
     loadReleases();
   }
 
-  window.scrollTo(0,0);
+  window.scrollTo(0, 0);
 }
 
 document.querySelectorAll("nav button").forEach(button => {
   button.addEventListener("click", () => showPage(button.dataset.page));
 });
+
 function showSearch() {
   showPage("searchPage");
 }
+
 function addTitle() {
   const input = document.getElementById("titleInput");
   const value = input.value.trim();
