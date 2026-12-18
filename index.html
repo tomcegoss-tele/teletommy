@@ -707,6 +707,7 @@ function updateMonthlyStats() {
       : '<p class="muted">Add some ratings to see your favourites.</p>';
 }
 
+
 function renderDiary() {
   const area = document.getElementById("diaryEntries");
   if (!area) return;
@@ -727,9 +728,25 @@ function renderDiary() {
   if (!total) {
     area.innerHTML =
       '<p class="muted">Your viewing diary is empty. Add your first entry soon!</p>';
-    return;
-  updateMonthlyStats();
+  } else {
+    diaryEntries.forEach((entry, index) => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      card.innerHTML = `
+        <h3>${entry.title}</h3>
+        <p>${entry.date || ""} · ${entry.type || ""}</p>
+        <p>${Number(entry.rating).toFixed(1)} ★</p>
+        <p>${entry.review || ""}</p>
+      `;
+
+      area.appendChild(card);
+    });
   }
+
+  updateMonthlyStats();
+}
+
 
   diaryEntries.forEach(entry => {
     const card = document.createElement("div");
