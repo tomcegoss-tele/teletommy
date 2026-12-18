@@ -636,7 +636,8 @@ async function addDiaryEntryWithPoster() {
       : "Saved to your diary. No poster was available for that title.");
 
   } catch (error) {
-    alert("Could not find the poster. Please try again.");
+    alert("Poster error: " + error.message);
+  }
   } finally {
     button.disabled = false;
     button.textContent = "SAVE TO DIARY";
