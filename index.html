@@ -668,6 +668,45 @@ async function addDiaryEntryWithPoster() {
 
 
 
+function updateMonthlyStats() {
+  const now = new Date();
+  const currentMonth = now.getMonth();
+  const currentYear = now.getFullYear();
+
+  const thisMonth = diaryEntries.filter(entry => {
+    const date = new Date(entry.date + "T00:00:00");
+    return date.getMonth() === currentMonth &&
+           date.getFullYear() === currentYear;
+  });
+
+  document.getElementById("monthlyCount").textContent =
+    thisMonth.length;
+
+  const ratedEntries = thisMonth.filter(entry =>
+    Number(entry.rating) > 0
+  );
+
+  const average = ratedEntries.length
+    ? ratedEntries.reduce((total, entry) =>
+        total + Number(entry.rating), 0) / ratedEntries.length
+    : 0;
+
+  document.getElementById("monthlyAverage").textContent =
+    average.toFixed(1) + " ★";
+
+  const topRated = [...diaryEntries]
+    .filter(entry => Number(entry.rating) > 0)
+    .sort((a, b) => Number(b.rating) - Number(a.rating))
+    .slice(0, 5);
+
+  document.getElementById("topRatedTitles").innerHTML =
+    topRated.length
+      ? topRated.map(entry =>
+          `<p>${entry.title} — ${Number(entry.rating).toFixed(1)} ★</p>`
+        ).join("")
+      : '<p class="muted">Add some ratings to see your favourites.</p>';
+}
+
 function renderDiary() {
   const area = document.getElementById("diaryEntries");
   if (!area) return;
@@ -689,6 +728,7 @@ function renderDiary() {
     area.innerHTML =
       '<p class="muted">Your viewing diary is empty. Add your first entry soon!</p>';
     return;
+  updateMonthlyStats();
   }
 
   diaryEntries.forEach(entry => {
