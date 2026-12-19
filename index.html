@@ -242,23 +242,58 @@
       border: 0;
       border-radius: 7px;
       padding: 9px 12px;
+      cursor: pointer;
     }
 
     .filter-bar button.primary { background: var(--red); }
+
+    .service-panel {
+      background: var(--panel);
+      border: 1px solid #292929;
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    .service-group-title {
+      color: #ff9da5;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: .7px;
+      margin: 18px 0 5px;
+    }
+
+    .service-group-title:first-child { margin-top: 5px; }
+
+    .service-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 14px;
+    }
 
     .service {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 2px;
+      gap: 8px;
+      padding: 12px 2px;
       border-bottom: 1px solid #292929;
+      color: #eee;
+      font-size: 13px;
     }
 
     .service input {
       accent-color: var(--red);
-      width: 19px;
-      height: 19px;
+      width: 20px;
+      height: 20px;
       margin: 0;
+      flex-shrink: 0;
+    }
+
+    .subscription-count {
+      color: #ff9da5;
+      font-size: 12px;
+      margin-top: 12px;
     }
 
     .streaming {
@@ -273,6 +308,10 @@
       font-size: 11px;
       padding: 25px;
     }
+
+    @media (max-width: 420px) {
+      .service-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 
@@ -280,12 +319,10 @@
 
 <header>
   <div class="logo">🍿</div>
-
   <div>
     <div class="brand">Tele<span>Tommy</span></div>
     <div class="tagline">YOUR WORLD OF FILM & TV</div>
   </div>
-
   <div class="actions">
     <button type="button" onclick="showSearch()" aria-label="Search">⌕</button>
     <button type="button" onclick="showNotifications()" aria-label="Notifications">♧</button>
@@ -364,18 +401,9 @@
     <div class="card">
       <h2>MY COLLECTION</h2>
       <div class="stats-grid">
-        <div>
-          <h2 id="watchWantCount">0</h2>
-          <p>Want to Watch</p>
-        </div>
-        <div>
-          <h2 id="watchWatchingCount">0</h2>
-          <p>Watching</p>
-        </div>
-        <div>
-          <h2 id="watchWatchedCount">0</h2>
-          <p>Watched</p>
-        </div>
+        <div><h2 id="watchWantCount">0</h2><p>Want to Watch</p></div>
+        <div><h2 id="watchWatchingCount">0</h2><p>Watching</p></div>
+        <div><h2 id="watchWatchedCount">0</h2><p>Watched</p></div>
       </div>
     </div>
 
@@ -389,6 +417,19 @@
       <small>COMING SOON 🍿</small>
       <h1>Upcoming Releases</h1>
       <p>Keep track of what's coming to cinemas and TV.</p>
+    </div>
+
+    <div class="service-panel">
+      <h2>📺 MY SUBSCRIPTIONS</h2>
+      <p class="muted">Choose the streaming services you currently subscribe to. You can change these whenever you like.</p>
+      <div id="streamingServices"></div>
+      <div class="subscription-count" id="subscriptionCount">0 services selected</div>
+    </div>
+
+    <h2>CHOOSE YOUR RELEASES</h2>
+    <div class="filter-bar" id="serviceReleaseFilters">
+      <button type="button" class="primary" data-service-filter="All">ALL RELEASES</button>
+      <button type="button" data-service-filter="My Services">MY SERVICES</button>
     </div>
 
     <div id="releaseFilters" class="filter-bar">
@@ -442,30 +483,17 @@
     <div class="card">
       <h2>MY VIEWING SUMMARY</h2>
       <div class="stats-grid">
-        <div>
-          <h2 id="diaryTotalCount">0</h2>
-          <p>Titles watched</p>
-        </div>
-        <div>
-          <h2 id="diaryAverageRating">0.0 ★</h2>
-          <p>Average rating</p>
-        </div>
+        <div><h2 id="diaryTotalCount">0</h2><p>Titles watched</p></div>
+        <div><h2 id="diaryAverageRating">0.0 ★</h2><p>Average rating</p></div>
       </div>
     </div>
 
     <div class="card">
       <h2>📊 MY MONTHLY STATS</h2>
       <div class="stats-grid">
-        <div>
-          <h2 id="monthlyCount">0</h2>
-          <p>Watched this month</p>
-        </div>
-        <div>
-          <h2 id="monthlyAverage">0.0 ★</h2>
-          <p>Monthly average</p>
-        </div>
+        <div><h2 id="monthlyCount">0</h2><p>Watched this month</p></div>
+        <div><h2 id="monthlyAverage">0.0 ★</h2><p>Monthly average</p></div>
       </div>
-
       <h3>🏆 My top-rated titles</h3>
       <div id="topRatedTitles">
         <p class="muted">Your favourites will appear here.</p>
@@ -510,18 +538,72 @@
 <script>
 "use strict";
 
-/* SUPABASE CONNECTION
-   Keep your existing project URL.
-   Replace the placeholder below with your existing publishable key.
-*/
+/* SUPABASE CONNECTION */
 const SUPABASE_URL = "https://qhzwlphtwslkfcmylkki.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_C0DlBVEmowwYub7pNp7MRA_89kETgNN";
 
-let titles = JSON.parse(localStorage.getItem("teletommy_titles") || "[]");
-let diaryEntries = JSON.parse(localStorage.getItem("teletommy_diary") || "[]");
+/* STREAMING SERVICES */
+const STREAMING_GROUPS = [
+  {
+    title: "MAIN STREAMING SERVICES",
+    services: [
+      "Netflix",
+      "Amazon Prime Video",
+      "Disney+",
+      "HBO Max",
+      "Paramount+",
+      "Apple TV+",
+      "NOW"
+    ]
+  },
+  {
+    title: "UK BROADCASTERS & CATCH-UP",
+    services: [
+      "BBC iPlayer",
+      "ITVX",
+      "Channel 4",
+      "My5",
+      "STV Player",
+      "UKTV Play"
+    ]
+  },
+  {
+    title: "SPECIALIST STREAMING",
+    services: [
+      "discovery+",
+      "Hayu",
+      "Crunchyroll",
+      "MUBI",
+      "BritBox"
+    ]
+  }
+];
+
+const ALL_STREAMING_SERVICES = STREAMING_GROUPS.flatMap(
+  group => group.services
+);
+
+let selectedServices = JSON.parse(
+  localStorage.getItem("teletommy_services") || "[]"
+);
+
+/* Remove any old or unrecognised saved names */
+selectedServices = selectedServices.filter(
+  service => ALL_STREAMING_SERVICES.includes(service)
+);
+
+let titles = JSON.parse(
+  localStorage.getItem("teletommy_titles") || "[]"
+);
+
+let diaryEntries = JSON.parse(
+  localStorage.getItem("teletommy_diary") || "[]"
+);
 
 window.releaseData = null;
 window.watchlistFilter = "All";
+window.releaseTypeFilter = "All";
+window.releaseServiceFilter = "All";
 
 
 /* NAVIGATION */
@@ -544,7 +626,11 @@ function showPage(page) {
   updateHomeStats();
 
   if (page === "diary") renderDiary();
-  if (page === "releases") loadReleases();
+
+  if (page === "releases") {
+    renderStreamingServices();
+    loadReleases();
+  }
 
   window.scrollTo(0, 0);
 }
@@ -561,6 +647,87 @@ function showSearch() {
 
 function showNotifications() {
   alert("Notifications will be added soon! 🍿");
+}
+
+
+/* STREAMING SERVICE SETTINGS */
+
+function saveStreamingServices() {
+  localStorage.setItem(
+    "teletommy_services",
+    JSON.stringify(selectedServices)
+  );
+
+  updateSubscriptionCount();
+
+  if (window.releaseData) {
+    renderReleaseItems();
+  }
+}
+
+function updateSubscriptionCount() {
+  const count = document.getElementById("subscriptionCount");
+  if (!count) return;
+
+  const total = selectedServices.length;
+
+  count.textContent = total === 1
+    ? "1 service selected"
+    : total + " services selected";
+}
+
+function renderStreamingServices() {
+  const area = document.getElementById("streamingServices");
+  if (!area) return;
+
+  area.innerHTML = "";
+
+  STREAMING_GROUPS.forEach(group => {
+    const heading = document.createElement("div");
+    heading.className = "service-group-title";
+    heading.textContent = group.title;
+    area.appendChild(heading);
+
+    const grid = document.createElement("div");
+    grid.className = "service-grid";
+
+    group.services.forEach(serviceName => {
+      const label = document.createElement("label");
+      label.className = "service";
+
+      const name = document.createElement("span");
+      name.textContent = serviceName;
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = selectedServices.includes(serviceName);
+      checkbox.setAttribute(
+        "aria-label",
+        "Subscribe to " + serviceName
+      );
+
+      checkbox.addEventListener("change", () => {
+        if (checkbox.checked) {
+          if (!selectedServices.includes(serviceName)) {
+            selectedServices.push(serviceName);
+          }
+        } else {
+          selectedServices = selectedServices.filter(
+            item => item !== serviceName
+          );
+        }
+
+        saveStreamingServices();
+      });
+
+      label.append(name, checkbox);
+      grid.appendChild(label);
+    });
+
+    area.appendChild(grid);
+  });
+
+  updateSubscriptionCount();
 }
 
 
@@ -625,11 +792,18 @@ function renderTitles() {
     typeof item === "string" ? { title: item } : item;
 
   const countStatus = status =>
-    titles.filter(item => (normalise(item).status || "Want to Watch") === status).length;
+    titles.filter(item =>
+      (normalise(item).status || "Want to Watch") === status
+    ).length;
 
-  document.getElementById("watchWantCount").textContent = countStatus("Want to Watch");
-  document.getElementById("watchWatchingCount").textContent = countStatus("Watching");
-  document.getElementById("watchWatchedCount").textContent = countStatus("Watched");
+  document.getElementById("watchWantCount").textContent =
+    countStatus("Want to Watch");
+
+  document.getElementById("watchWatchingCount").textContent =
+    countStatus("Watching");
+
+  document.getElementById("watchWatchedCount").textContent =
+    countStatus("Watched");
 
   if (!titles.length) {
     area.textContent = "Your watchlist is empty. Add your first title above!";
@@ -646,7 +820,9 @@ function renderTitles() {
     const button = document.createElement("button");
     button.textContent = status;
 
-    if (window.watchlistFilter === status) button.className = "primary";
+    if (window.watchlistFilter === status) {
+      button.className = "primary";
+    }
 
     button.onclick = () => {
       window.watchlistFilter = status;
@@ -662,7 +838,10 @@ function renderTitles() {
     const saved = normalise(item);
     const statusValue = saved.status || "Want to Watch";
 
-    if (window.watchlistFilter !== "All" && statusValue !== window.watchlistFilter) {
+    if (
+      window.watchlistFilter !== "All" &&
+      statusValue !== window.watchlistFilter
+    ) {
       return;
     }
 
@@ -737,11 +916,6 @@ async function searchTMDB() {
     return;
   }
 
-  if (SUPABASE_PUBLISHABLE_KEY.includes("PASTE_YOUR")) {
-    results.textContent = "Please add your existing Supabase publishable key to the code first.";
-    return;
-  }
-
   results.textContent = "Searching films and TV shows...";
   button.disabled = true;
 
@@ -761,7 +935,9 @@ async function searchTMDB() {
 
     const data = await response.json();
 
-    if (!response.ok) throw new Error(data.error || "Search failed");
+    if (!response.ok) {
+      throw new Error(data.error || "Search failed");
+    }
 
     results.innerHTML = "";
 
@@ -776,7 +952,9 @@ async function searchTMDB() {
 
     matches.forEach(item => {
       const title = item.title || item.name || "Untitled";
-      const date = item.release_date || item.first_air_date || "Date unavailable";
+      const date = item.release_date ||
+        item.first_air_date ||
+        "Date unavailable";
 
       const card = document.createElement("div");
       card.className = "card item";
@@ -801,10 +979,12 @@ async function searchTMDB() {
 
       const description = document.createElement("p");
       description.textContent =
-        (item.media_type === "movie" ? "Film" : "TV series") + " · " + date;
+        (item.media_type === "movie" ? "Film" : "TV series") +
+        " · " + date;
 
       const overview = document.createElement("p");
-      overview.textContent = item.overview || "No description available.";
+      overview.textContent =
+        item.overview || "No description available.";
 
       const add = document.createElement("button");
       add.textContent = "+ Add";
@@ -816,7 +996,7 @@ async function searchTMDB() {
           }
 
           return saved.tmdb_id === item.id &&
-                 saved.media_type === item.media_type;
+            saved.media_type === item.media_type;
         });
 
         if (alreadyAdded) {
@@ -834,7 +1014,11 @@ async function searchTMDB() {
           status: "Want to Watch"
         });
 
-        localStorage.setItem("teletommy_titles", JSON.stringify(titles));
+        localStorage.setItem(
+          "teletommy_titles",
+          JSON.stringify(titles)
+        );
+
         add.textContent = "Added ✓";
         renderTitles();
         updateHomeStats();
@@ -876,35 +1060,34 @@ async function addDiaryEntryWithPoster() {
   const mediaType = type === "Film" ? "movie" : "tv";
 
   try {
-    if (!SUPABASE_PUBLISHABLE_KEY.includes("PASTE_YOUR")) {
-      const response = await fetch(
-        SUPABASE_URL + "/functions/v1/tmdb-search",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": SUPABASE_PUBLISHABLE_KEY,
-            "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY
-          },
-          body: JSON.stringify({ query: title })
-        }
+    const response = await fetch(
+      SUPABASE_URL + "/functions/v1/tmdb-search",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_PUBLISHABLE_KEY,
+          "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY
+        },
+        body: JSON.stringify({ query: title })
+      }
+    );
+
+    const data = await response.json();
+
+    if (response.ok) {
+      const matches = (data.results || []).filter(item =>
+        item.media_type === mediaType
       );
 
-      const data = await response.json();
+      const match = matches.find(item =>
+        (item.title || item.name || "").toLowerCase() ===
+        title.toLowerCase()
+      ) || matches[0];
 
-      if (response.ok) {
-        const matches = (data.results || []).filter(item =>
-          item.media_type === mediaType
-        );
-
-        const match = matches.find(item =>
-          (item.title || item.name || "").toLowerCase() === title.toLowerCase()
-        ) || matches[0];
-
-        if (match) {
-          posterPath = match.poster_path || null;
-          tmdbId = match.id || null;
-        }
+      if (match) {
+        posterPath = match.poster_path || null;
+        tmdbId = match.id || null;
       }
     }
 
@@ -919,7 +1102,10 @@ async function addDiaryEntryWithPoster() {
       media_type: mediaType
     });
 
-    localStorage.setItem("teletommy_diary", JSON.stringify(diaryEntries));
+    localStorage.setItem(
+      "teletommy_diary",
+      JSON.stringify(diaryEntries)
+    );
 
     document.getElementById("diaryTitle").value = "";
     document.getElementById("diaryReview").value = "";
@@ -932,8 +1118,6 @@ async function addDiaryEntryWithPoster() {
       : "Saved to your diary. No poster was available for that title.");
 
   } catch (error) {
-    alert("Poster lookup failed, but your diary entry has been saved.");
-
     diaryEntries.unshift({
       title,
       type,
@@ -945,13 +1129,18 @@ async function addDiaryEntryWithPoster() {
       media_type: mediaType
     });
 
-    localStorage.setItem("teletommy_diary", JSON.stringify(diaryEntries));
+    localStorage.setItem(
+      "teletommy_diary",
+      JSON.stringify(diaryEntries)
+    );
 
     document.getElementById("diaryTitle").value = "";
     document.getElementById("diaryReview").value = "";
 
     renderDiary();
     updateHomeStats();
+
+    alert("Saved to your diary, but the poster lookup didn't work.");
 
   } finally {
     button.disabled = false;
@@ -967,17 +1156,22 @@ function updateMonthlyStats() {
 
   const thisMonth = diaryEntries.filter(entry => {
     const date = new Date(entry.date + "T00:00:00");
+
     return date.getMonth() === currentMonth &&
-           date.getFullYear() === currentYear;
+      date.getFullYear() === currentYear;
   });
 
-  document.getElementById("monthlyCount").textContent = thisMonth.length;
+  document.getElementById("monthlyCount").textContent =
+    thisMonth.length;
 
-  const ratedEntries = thisMonth.filter(entry => Number(entry.rating) > 0);
+  const ratedEntries = thisMonth.filter(
+    entry => Number(entry.rating) > 0
+  );
 
   const average = ratedEntries.length
-    ? ratedEntries.reduce((total, entry) =>
-        total + Number(entry.rating), 0) / ratedEntries.length
+    ? ratedEntries.reduce(
+        (total, entry) => total + Number(entry.rating), 0
+      ) / ratedEntries.length
     : 0;
 
   document.getElementById("monthlyAverage").textContent =
@@ -1016,11 +1210,14 @@ function renderDiary() {
 
   const total = diaryEntries.length;
 
-  const rated = diaryEntries.filter(entry => Number(entry.rating) > 0);
+  const rated = diaryEntries.filter(
+    entry => Number(entry.rating) > 0
+  );
 
   const average = rated.length
-    ? rated.reduce((sum, entry) =>
-        sum + Number(entry.rating), 0) / rated.length
+    ? rated.reduce(
+        (sum, entry) => sum + Number(entry.rating), 0
+      ) / rated.length
     : 0;
 
   document.getElementById("diaryTotalCount").textContent = total;
@@ -1028,7 +1225,8 @@ function renderDiary() {
     average.toFixed(1) + " ★";
 
   if (!total) {
-    area.textContent = "Your viewing diary is empty. Add your first entry soon!";
+    area.textContent =
+      "Your viewing diary is empty. Add your first entry soon!";
     area.className = "muted";
   } else {
     area.className = "";
@@ -1042,7 +1240,8 @@ function renderDiary() {
 
       if (entry.poster_path) {
         const img = document.createElement("img");
-        img.src = "https://image.tmdb.org/t/p/w185" + entry.poster_path;
+        img.src = "https://image.tmdb.org/t/p/w185" +
+          entry.poster_path;
         img.alt = entry.title + " poster";
         poster.appendChild(img);
       } else {
@@ -1056,12 +1255,17 @@ function renderDiary() {
       heading.textContent = entry.title;
 
       const details = document.createElement("p");
-      details.textContent = (entry.type || "") + " · " + (entry.date || "");
+      details.textContent =
+        (entry.type || "") + " · " + (entry.date || "");
 
-      const rating = Math.max(0, Math.min(5, Number(entry.rating) || 0));
+      const rating = Math.max(
+        0,
+        Math.min(5, Number(entry.rating) || 0)
+      );
 
       const stars = document.createElement("p");
-      stars.textContent = "★".repeat(rating) + "☆".repeat(5 - rating);
+      stars.textContent =
+        "★".repeat(rating) + "☆".repeat(5 - rating);
 
       const review = document.createElement("p");
       review.textContent = entry.review || "No review added.";
@@ -1084,12 +1288,7 @@ async function loadReleases() {
   if (!area) return;
 
   if (window.releaseData) {
-    renderReleaseItems("All");
-    return;
-  }
-
-  if (SUPABASE_PUBLISHABLE_KEY.includes("PASTE_YOUR")) {
-    area.textContent = "Please add your existing Supabase publishable key to the code first.";
+    renderReleaseItems();
     return;
   }
 
@@ -1111,10 +1310,12 @@ async function loadReleases() {
 
     const data = await response.json();
 
-    if (!response.ok) throw new Error(data.error || "Could not load releases");
+    if (!response.ok) {
+      throw new Error(data.error || "Could not load releases");
+    }
 
     window.releaseData = data;
-    renderReleaseItems("All");
+    renderReleaseItems();
 
   } catch (error) {
     area.textContent = "Could not load releases: " + error.message;
@@ -1122,7 +1323,69 @@ async function loadReleases() {
 }
 
 
-function renderReleaseItems(filter) {
+/* MATCH STREAMING PROVIDERS TO SUBSCRIPTIONS */
+
+function normaliseProviderName(name) {
+  return String(name || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+}
+
+function providerMatchesSubscription(providerName, serviceName) {
+  const provider = normaliseProviderName(providerName);
+  const service = normaliseProviderName(serviceName);
+
+  const aliases = {
+    "amazonprimevideo": ["amazonprimevideo", "primevideo", "amazonvideo"],
+    "hbomax": ["hbomax", "max"],
+    "disney": ["disneyplus", "disney"],
+    "now": ["now", "nowtv"],
+    "itvx": ["itvx", "itv"],
+    "channel4": ["channel4", "all4"],
+    "my5": ["my5", "five"],
+    "uktvplay": ["uktvplay", "uktv"],
+    "discovery": ["discoveryplus", "discovery"],
+    "appletv": ["appletv", "appletvplus"],
+    "britbox": ["britbox", "itvxpremium"]
+  };
+
+  const possibleNames = aliases[service] || [service];
+
+  return possibleNames.includes(provider);
+}
+
+function getItemProviders(item) {
+  if (Array.isArray(item.watch_providers)) {
+    return item.watch_providers.map(provider =>
+      typeof provider === "string" ? provider : provider.name
+    ).filter(Boolean);
+  }
+
+  if (Array.isArray(item.providers)) {
+    return item.providers.map(provider =>
+      typeof provider === "string" ? provider : provider.name
+    ).filter(Boolean);
+  }
+
+  return [];
+}
+
+function isOnSelectedService(item) {
+  if (!selectedServices.length) return false;
+
+  const providers = getItemProviders(item);
+
+  return providers.some(provider =>
+    selectedServices.some(service =>
+      providerMatchesSubscription(provider, service)
+    )
+  );
+}
+
+
+/* RENDER RELEASES */
+
+function renderReleaseItems() {
   const area = document.getElementById("releaseResults");
   const data = window.releaseData;
 
@@ -1130,12 +1393,12 @@ function renderReleaseItems(filter) {
 
   area.innerHTML = "";
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
   let items = [];
 
-  if (filter === "All" || filter === "Films") {
+  if (
+    window.releaseTypeFilter === "All" ||
+    window.releaseTypeFilter === "Films"
+  ) {
     items.push(...(data.movies || []).map(item => ({
       ...item,
       type: "Film",
@@ -1143,7 +1406,10 @@ function renderReleaseItems(filter) {
     })));
   }
 
-  if (filter === "All" || filter === "TV Shows") {
+  if (
+    window.releaseTypeFilter === "All" ||
+    window.releaseTypeFilter === "TV Shows"
+  ) {
     items.push(...(data.shows || []).map(item => ({
       ...item,
       type: "TV Show",
@@ -1151,14 +1417,29 @@ function renderReleaseItems(filter) {
     })));
   }
 
+  if (window.releaseServiceFilter === "My Services") {
+    if (!selectedServices.length) {
+      area.textContent =
+        "You haven't selected any subscriptions yet. Choose your services above to see matching releases.";
+      return;
+    }
+
+    items = items.filter(isOnSelectedService);
+  }
+
   items.sort((a, b) =>
     (a.date || "").localeCompare(b.date || "")
   );
 
   if (!items.length) {
-    area.textContent = "No releases found.";
+    area.textContent = window.releaseServiceFilter === "My Services"
+      ? "No matching releases found for your selected services at the moment. Check back soon!"
+      : "No releases found.";
     return;
   }
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
 
   items.forEach(item => {
     const card = document.createElement("div");
@@ -1169,7 +1450,8 @@ function renderReleaseItems(filter) {
 
     if (item.poster_path) {
       const img = document.createElement("img");
-      img.src = "https://image.tmdb.org/t/p/w185" + item.poster_path;
+      img.src = "https://image.tmdb.org/t/p/w185" +
+        item.poster_path;
       img.alt = (item.title || item.name || "Title") + " poster";
       poster.appendChild(img);
     } else {
@@ -1190,10 +1472,13 @@ function renderReleaseItems(filter) {
       : null;
 
     const date = document.createElement("p");
-    date.textContent = releaseDate && !isNaN(releaseDate.getTime())
-      ? (item.type === "Film" ? "UK cinema release: " : "Premiere date: ") +
-        releaseDate.toLocaleDateString("en-GB")
-      : "Date unavailable";
+    date.textContent =
+      releaseDate && !isNaN(releaseDate.getTime())
+        ? (item.type === "Film"
+            ? "UK cinema release: "
+            : "Premiere date: ") +
+          releaseDate.toLocaleDateString("en-GB")
+        : "Date unavailable";
 
     const countdown = document.createElement("p");
 
@@ -1212,20 +1497,30 @@ function renderReleaseItems(filter) {
     }
 
     const description = document.createElement("p");
-    description.textContent = item.overview || "No description available.";
+    description.textContent =
+      item.overview || "No description available.";
 
     const streaming = document.createElement("p");
     streaming.className = "streaming";
 
-    if (item.watch_providers && item.watch_providers.length) {
-      streaming.textContent = "Available on: " +
-        item.watch_providers.map(provider => provider.name).join(", ");
+    const providers = getItemProviders(item);
+
+    if (providers.length) {
+      streaming.textContent =
+        "Available on: " + providers.join(", ");
     } else {
       streaming.textContent =
         "UK streaming platform not listed yet — check back soon.";
     }
 
-    info.append(heading, type, date, countdown, description, streaming);
+    info.append(
+      heading,
+      type,
+      date,
+      countdown,
+      description,
+      streaming
+    );
 
     if (item.watch_link) {
       const link = document.createElement("a");
@@ -1254,7 +1549,20 @@ document.querySelectorAll("#releaseFilters button").forEach(button => {
     });
 
     button.classList.add("primary");
-    renderReleaseItems(button.dataset.filter);
+    window.releaseTypeFilter = button.dataset.filter;
+    renderReleaseItems();
+  });
+});
+
+document.querySelectorAll("#serviceReleaseFilters button").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("#serviceReleaseFilters button").forEach(item => {
+      item.classList.remove("primary");
+    });
+
+    button.classList.add("primary");
+    window.releaseServiceFilter = button.dataset.serviceFilter;
+    renderReleaseItems();
   });
 });
 
@@ -1264,6 +1572,7 @@ document.querySelectorAll("#releaseFilters button").forEach(button => {
 renderTitles();
 renderDiary();
 updateHomeStats();
+renderStreamingServices();
 
 </script>
 </body>
