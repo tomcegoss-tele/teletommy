@@ -532,5 +532,73 @@ renderReviews();
 updateHomeStats();
 renderStreamingServices();
 </script>
+  <script>
+/* TELETOMMY WATCHLIST RELEASE DATE REFRESH */
+
+async function refreshWatchlistDates() {
+  const savedTitles = titles
+    .map(normalTitle)
+    .filter(item => item.tmdb_id && item.media_type);
+
+  if (!savedTitles.length) {
+    renderTitles();
+    return;
+  }
+
+  const area = document.getElementById("savedTitles");
+  if (area) {
+    const message = document.createElement("p");
+    message.className = "muted";
+    message.textContent = "Checking the latest release dates...";
+    area.prepend(message);
+  }
+
+  try {
+    const data = await tmdbRequest("tmdb-watchlist-dates", {
+      items: savedTitles.map(item => ({
+        id: item.tmdb_id,
+        media_type: item.media_type
+      }))
+    });
+
+    (data.results || []).forEach(result => {
+      const saved = titles.find(item => {
+        item = normalTitle(item);
+        return Number(item.tmdb_id) === Number(result.id) &&
+          item.media_type === result.media_type;
+      });
+
+      if (!saved) return;
+
+      const index = titles.indexOf(saved);
+
+      titles[index] = {
+        ...normalTitle(saved),
+        release_date: result.release_date || "TBC",
+        release_status: result.release_status || "tbc",
+        date_label: result.date_label || "Release date",
+        dates_checked_on: data.checked_on
+      };
+    });
+
+    saveTitles();
+  } catch (error) {
+    console.error("Watchlist date refresh failed:", error);
+  }
+
+  renderTitles();
+}
+
+/* Refresh whenever the Watchlist is opened */
+const originalShowPage = showPage;
+
+showPage = function(page) {
+  originalShowPage(page);
+
+  if (page === "watchlist") {
+    refreshWatchlistDates();
+  }
+};
+  </script>
 </body>
 </html>
