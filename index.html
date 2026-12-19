@@ -236,16 +236,46 @@
       margin-bottom: 15px;
     }
 
-    .filter-bar button {
-      background: #292929;
-      color: white;
-      border: 0;
-      border-radius: 7px;
-      padding: 9px 12px;
-      cursor: pointer;
-    }
 
-    .filter-bar button.primary { background: var(--red); }
+.filter-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: transparent;
+  color: white;
+  border: 0;
+  border-radius: 7px;
+  padding: 9px 12px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.filter-bar button::before {
+  content: "";
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  border: 2px solid #777;
+  border-radius: 4px;
+  background: #171717;
+  box-sizing: border-box;
+}
+
+.filter-bar button.primary {
+  background: transparent;
+  color: white;
+}
+
+.filter-bar button.primary::before {
+  content: "✓";
+  display: grid;
+  place-items: center;
+  color: white;
+  background: var(--red);
+  border-color: var(--red);
+  font-size: 13px;
+}
+
 
     .service-panel {
       background: var(--panel);
