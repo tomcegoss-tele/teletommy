@@ -301,7 +301,42 @@
       font-weight: bold;
       font-size: 12px;
     }
+.service-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: bold;
+}
 
+.service-summary::-webkit-details-marker {
+  display: none;
+}
+
+.service-summary-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #ff9da5;
+  font-size: 12px;
+  text-align: right;
+}
+
+.service-chevron {
+  font-size: 22px;
+  transition: transform .2s ease;
+}
+
+.service-panel[open] .service-chevron {
+  transform: rotate(180deg);
+}
+
+.service-panel .subscription-count {
+  margin-top: 0;
+}
     footer {
       color: #777;
       text-align: center;
@@ -419,12 +454,17 @@
       <p>Keep track of what's coming to cinemas and TV.</p>
     </div>
 
-    <div class="service-panel">
-      <h2>📺 MY SUBSCRIPTIONS</h2>
-      <p class="muted">Choose the streaming services you currently subscribe to. You can change these whenever you like.</p>
-      <div id="streamingServices"></div>
-      <div class="subscription-count" id="subscriptionCount">0 services selected</div>
-    </div>
+    <details class="service-panel">
+  <summary class="service-summary">
+    <span>📺 MY SUBSCRIPTIONS</span>
+    <span class="service-summary-right">
+      <span class="subscription-count" id="subscriptionCount">0 services selected</span>
+      <span class="service-chevron">⌄</span>
+    </span>
+  </summary>
+  <p class="muted">Choose the streaming services you currently subscribe to. You can change these whenever you like.</p>
+  <div id="streamingServices"></div>
+</details>
 
     <h2>CHOOSE YOUR RELEASES</h2>
     <div class="filter-bar" id="serviceReleaseFilters">
