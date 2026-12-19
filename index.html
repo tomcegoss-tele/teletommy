@@ -466,17 +466,33 @@
   <div id="streamingServices"></div>
 </details>
 
-    <h2>CHOOSE YOUR RELEASES</h2>
-    <div class="filter-bar" id="serviceReleaseFilters">
-      <button type="button" class="primary" data-service-filter="All">ALL RELEASES</button>
-      <button type="button" data-service-filter="My Services">MY SERVICES</button>
-    </div>
+    
 
-    <div id="releaseFilters" class="filter-bar">
-      <button type="button" class="primary" data-filter="All">ALL</button>
-      <button type="button" data-filter="Films">FILMS</button>
-      <button type="button" data-filter="TV Shows">TV SHOWS</button>
-    </div>
+  
+<details class="service-panel">
+  <summary class="service-summary">
+    <span>🎬 CHOOSE YOUR RELEASES</span>
+    <span class="service-summary-right">
+      <span class="service-chevron">⌄</span>
+    </span>
+  </summary>
+
+  <div class="filter-bar" id="serviceReleaseFilters">
+    <button type="button" class="primary" data-service-filter="All">ALL RELEASES</button>
+    <button type="button" data-service-filter="My Services">MY SERVICES</button>
+  </div>
+
+  <div id="releaseFilters" class="filter-bar">
+    <button type="button" class="primary" data-filter="All">ALL</button>
+    <button type="button" data-filter="Films">FILMS</button>
+    <button type="button" data-filter="TV Shows">TV SHOWS</button>
+  </div>
+</details>
+
+<div id="releaseResults">
+  <p class="muted">Your upcoming releases will appear here.</p>
+</div>
+
 
     <div id="releaseResults">
       <p class="muted">Your upcoming releases will appear here.</p>
