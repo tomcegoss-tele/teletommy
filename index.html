@@ -814,10 +814,9 @@ async function refreshWatchlistDates() {
 
   } catch (error) {
     console.error("Watchlist date refresh failed:", error);
-    message.textContent =
-      "Couldn't refresh release dates. Please try again later.";
+    message.textContent = "Refresh error: " + error.message;
     return;
-  }
+}
 
   renderTitles();
 
