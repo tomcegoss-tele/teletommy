@@ -532,26 +532,256 @@ renderReviews();
 updateHomeStats();
 renderStreamingServices();
 </script>
-  <script>
-/* TELETOMMY WATCHLIST RELEASE DATE REFRESH */
+  
+<script>
+/* TELETOMMY SMART WATCHLIST MATCHING AND DATE REFRESH */
+
+function getWatchlistMatchArea() {
+  let area = document.getElementById("watchlistMatchArea");
+
+  if (!area) {
+    area = document.createElement("div");
+    area.id = "watchlistMatchArea";
+
+    const savedArea = document.getElementById("savedTitles");
+    if (savedArea) {
+      savedArea.parentNode.insertBefore(area, savedArea);
+    }
+  }
+
+  return area;
+}
+
+function getTMDBMatches(data) {
+  return (data.results || [])
+    .filter(item =>
+      item.id &&
+      (item.media_type === "movie" || item.media_type === "tv")
+    )
+    .slice(0, 6);
+}
+
+function showTMDBMatches(title, matches, onChoose) {
+  const area = getWatchlistMatchArea();
+
+  const section = document.createElement("div");
+  section.className = "card";
+
+  const heading = document.createElement("h3");
+  heading.textContent = "Choose the correct match for: " + title;
+  section.appendChild(heading);
+
+  if (!matches.length) {
+    const message = document.createElement("p");
+    message.textContent = "No matching films or TV shows found. You can try again with a different title.";
+    section.appendChild(message);
+  }
+
+  matches.forEach(item => {
+    const result = document.createElement("div");
+    result.className = "item";
+    result.style.marginTop = "12px";
+    result.style.alignItems = "flex-start";
+
+    const name = item.title || item.name || title;
+    const poster = makePoster(item.poster_path, name);
+
+    const info = document.createElement("div");
+    info.style.flex = "1";
+
+    const heading = document.createElement("h3");
+    heading.textContent = name;
+
+    const date = document.createElement("p");
+    date.textContent =
+      (item.media_type === "movie" ? "Film" : "TV series") +
+      " · " +
+      (item.release_date || item.first_air_date || "Date unavailable");
+
+    const description = document.createElement("p");
+    description.textContent =
+      item.overview || "No description available.";
+
+    const choose = document.createElement("button");
+    choose.textContent = "CHOOSE THIS TITLE";
+    choose.className = "primary";
+    choose.onclick = () => onChoose(item);
+
+    info.append(heading, date, description, choose);
+    result.append(poster, info);
+    section.appendChild(result);
+  });
+
+  area.appendChild(section);
+}
+
+function saveTMDBMatch(index, item) {
+  const saved = normalTitle(titles[index]);
+
+  if (!saved) return;
+
+  titles[index] = {
+    ...saved,
+    tmdb_id: item.id,
+    media_type: item.media_type,
+    title: item.title || item.name || saved.title,
+    poster_path: item.poster_path || null,
+    overview: item.overview || "",
+    release_date:
+      item.release_date || item.first_air_date || "TBC",
+    release_status: "tbc",
+    date_label: "Release date"
+  };
+
+  saveTitles();
+  renderTitles();
+  updateHomeStats();
+
+  const area = getWatchlistMatchArea();
+  area.innerHTML =
+    '<p class="muted">Title matched successfully! Checking its latest release information...</p>';
+
+  refreshWatchlistDates();
+}
+
+/* MATCH EXISTING MANUALLY ADDED TITLES */
+
+async function findExistingWatchlistMatches() {
+  const area = getWatchlistMatchArea();
+  area.innerHTML = "";
+
+  const unresolved = titles
+    .map((item, index) => ({
+      item: normalTitle(item),
+      index
+    }))
+    .filter(entry =>
+      entry.item.title &&
+      (!entry.item.tmdb_id || !entry.item.media_type)
+    );
+
+  if (!unresolved.length) return;
+
+  const heading = document.createElement("h2");
+  heading.textContent = "MATCH YOUR SAVED TITLES";
+  area.appendChild(heading);
+
+  const intro = document.createElement("p");
+  intro.className = "muted";
+  intro.textContent =
+    "Choose the correct film or TV show for each title so TeleTommy can track its releases.";
+  area.appendChild(intro);
+
+  for (const entry of unresolved) {
+    const message = document.createElement("p");
+    message.className = "muted";
+    message.textContent = "Searching for " + entry.item.title + "...";
+    area.appendChild(message);
+
+    try {
+      const data = await tmdbRequest("tmdb-search", {
+        query: entry.item.title
+      });
+
+      message.remove();
+
+      const matches = getTMDBMatches(data);
+
+      showTMDBMatches(
+        entry.item.title,
+        matches,
+        item => {
+          saveTMDBMatch(entry.index, item);
+          findExistingWatchlistMatches();
+        }
+      );
+
+      if (!matches.length) {
+        const note = document.createElement("p");
+        note.className = "muted";
+        note.textContent =
+          "No match found for " + entry.item.title + ". You can leave it in your watchlist and try again later.";
+        area.appendChild(note);
+      }
+
+    } catch (error) {
+      message.textContent =
+        "Could not search for " + entry.item.title +
+        ". Please try again later.";
+    }
+  }
+}
+
+/* REPLACE MANUAL ADD WITH TMDB MATCHING */
+
+addTitle = async function() {
+  const input = document.getElementById("titleInput");
+  const value = input.value.trim();
+
+  if (!value) {
+    alert("Please enter a title.");
+    return;
+  }
+
+  if (titles.some(item =>
+    normalTitle(item).title.toLowerCase() === value.toLowerCase()
+  )) {
+    alert("That title is already in your watchlist.");
+    return;
+  }
+
+  const area = getWatchlistMatchArea();
+  area.innerHTML = "";
+
+  const message = document.createElement("p");
+  message.className = "muted";
+  message.textContent = "Searching films and TV shows...";
+  area.appendChild(message);
+
+  try {
+    const data = await tmdbRequest("tmdb-search", {
+      query: value
+    });
+
+    message.remove();
+
+    const matches = getTMDBMatches(data);
+
+    showTMDBMatches(value, matches, item => {
+      titles.push({
+        title: value,
+        status: "Want to Watch",
+        added_at: Date.now()
+      });
+
+      const index = titles.length - 1;
+
+      saveTMDBMatch(index, item);
+      input.value = "";
+    });
+
+  } catch (error) {
+    message.textContent =
+      "Search failed: " + error.message +
+      ". Please try again.";
+  }
+};
+
+/* REFRESH RELEASE DATES FOR MATCHED TITLES */
 
 async function refreshWatchlistDates() {
   const savedTitles = titles
     .map(normalTitle)
     .filter(item => item.tmdb_id && item.media_type);
 
-  if (!savedTitles.length) {
-    renderTitles();
-    return;
-  }
+  if (!savedTitles.length) return;
 
-  const area = document.getElementById("savedTitles");
-  if (area) {
-    const message = document.createElement("p");
-    message.className = "muted";
-    message.textContent = "Checking the latest release dates...";
-    area.prepend(message);
-  }
+  const area = getWatchlistMatchArea();
+
+  const message = document.createElement("p");
+  message.className = "muted";
+  message.textContent = "Checking the latest release dates...";
+  area.prepend(message);
 
   try {
     const data = await tmdbRequest("tmdb-watchlist-dates", {
@@ -562,18 +792,17 @@ async function refreshWatchlistDates() {
     });
 
     (data.results || []).forEach(result => {
-      const saved = titles.find(item => {
+      const index = titles.findIndex(item => {
         item = normalTitle(item);
+
         return Number(item.tmdb_id) === Number(result.id) &&
           item.media_type === result.media_type;
       });
 
-      if (!saved) return;
-
-      const index = titles.indexOf(saved);
+      if (index === -1) return;
 
       titles[index] = {
-        ...normalTitle(saved),
+        ...normalTitle(titles[index]),
         release_date: result.release_date || "TBC",
         release_status: result.release_status || "tbc",
         date_label: result.date_label || "Release date",
@@ -582,23 +811,32 @@ async function refreshWatchlistDates() {
     });
 
     saveTitles();
+
   } catch (error) {
     console.error("Watchlist date refresh failed:", error);
+    message.textContent =
+      "Couldn't refresh release dates. Please try again later.";
+    return;
   }
 
   renderTitles();
+
+  message.textContent = "Release dates checked successfully!";
 }
 
-/* Refresh whenever the Watchlist is opened */
+/* RUN WHEN WATCHLIST OPENS */
+
 const originalShowPage = showPage;
 
 showPage = function(page) {
   originalShowPage(page);
 
   if (page === "watchlist") {
+    findExistingWatchlistMatches();
     refreshWatchlistDates();
   }
 };
-  </script>
+</script>
+
 </body>
 </html>
