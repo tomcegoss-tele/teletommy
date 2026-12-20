@@ -310,7 +310,7 @@ return poster;
 /* TMDB SEARCH */
 async function tmdbRequest(endpoint,body){
 const response=await fetch(SUPABASE_URL+"/functions/v1/"+endpoint,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify(body)});
-const data=await response.json();if(!response.ok)throw new Error(data.error||"Request failed");return data;
+const data=await response.json();if(!response.ok)throw new Error("HTTP "+response.status+": "+JSON.stringify(data));return data;
 }
 async function searchTMDB(){
 const query=document.getElementById("searchInput").value.trim(),results=document.getElementById("searchResults"),button=document.getElementById("searchButton");
