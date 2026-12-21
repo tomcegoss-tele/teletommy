@@ -163,9 +163,42 @@ footer{color:#777;text-align:center;font-size:11px;padding:25px}
 </section>
 <section id="news" class="hidden">
 <h1>Entertainment News</h1>
-<div class="card"><h3>📰 Your entertainment news feed</h3><p>A live news feed isn't connected yet. This section is ready for a news source to be added in a future update.</p></div>
-<div class="card"><h3>▶ Trailers & announcements</h3><p>Trailer links and personalised entertainment updates are planned for a future version.</p></div>
+
+<div class="card">
+<h3>📰 Latest Film & TV News</h3>
+<p class="muted">The latest entertainment headlines from BBC and Sky News.</p>
+<button class="primary" onclick="loadNews()">↻ REFRESH NEWS</button>
+<div id="newsStatus" class="muted">News will load when you open this section.</div>
+<div id="newsResults"></div>
+</div>
+
+<div class="card">
+<h3>▶ Trailers & Announcements</h3>
+<p>Official film and TV trailers from studios and streaming services.</p>
+<div id="trailerResults">
+<p class="muted">Official trailers are coming soon.</p>
+</div>
+</div>
 </section>
+  <section id="news" class="hidden">
+<h1>Entertainment News</h1>
+
+<div class="card">
+<h3>📰 Latest Film & TV News</h3>
+<p class="muted">The latest entertainment headlines from BBC and Sky News.</p>
+<button class="primary" onclick="loadNews()">↻ REFRESH NEWS</button>
+<div id="newsStatus" class="muted">News will load when you open this section.</div>
+<div id="newsResults"></div>
+</div>
+
+<div class="card">
+<h3>▶ Trailers & Announcements</h3>
+<p>Official film and TV trailers from studios and streaming services.</p>
+<div id="trailerResults">
+<p class="muted">Official trailers are coming soon.</p>
+</div>
+</div>
+  </section>
 
 <section id="reviews" class="hidden">
 <h1>My Reviews</h1>
