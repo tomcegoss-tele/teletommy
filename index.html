@@ -1028,14 +1028,20 @@ let alertsAdded = 0;
 
     /* SAVE ALERTS AND WATCHLIST */
 
-    if (alertsAdded > 0) {
-      localStorage.setItem(
-        "teletommy_alerts",
-        JSON.stringify(alerts)
-      );
-    }
 
-    saveTitles();
+if (alertsAdded > 0) {
+  localStorage.setItem(
+    "teletommy_alerts",
+    JSON.stringify(alerts)
+  );
+}
+
+/* UPDATE THE NOTIFICATION BELL */
+
+updateNotificationBell();
+
+saveTitles();
+
 
   } catch (error) {
     console.error("Watchlist date refresh failed:", error);
