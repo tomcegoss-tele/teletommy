@@ -784,7 +784,7 @@ async function refreshWatchlistDates() {
   area.prepend(message);
 
   try {
-    const data = await tmdbRequest("tmdb-watchlist-dates", {
+      const data = await tmdbRequest("clever-function", {
       items: savedTitles.map(item => ({
         id: item.tmdb_id,
         media_type: item.media_type
