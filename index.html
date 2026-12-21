@@ -268,6 +268,7 @@ renderTitles();updateHomeStats();
 if(page==="diary")renderDiary();
 if(page==="reviews")renderReviews();
 if(page==="releases"){renderStreamingServices();loadReleases()}
+  if(page==="news")loadNews();
 window.scrollTo(0,0);
 }
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
@@ -550,6 +551,45 @@ async function tmdbRequest(endpoint,body){
 const response=await fetch(SUPABASE_URL+"/functions/v1/"+endpoint,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify(body)});
 const data=await response.json();if(!response.ok)throw new Error("HTTP "+response.status+": "+JSON.stringify(data));return data;
 }
+  async function loadNews(){
+  const container = document.getElementById("news");
+  const feedCard = container.querySelector(".card");
+
+  feedCard.innerHTML = "<h3>📰 Entertainment News</h3><p>Loading latest stories...</p>";
+
+  try {
+    const data = await tmdbRequest("teletommy-news", {});
+
+    feedCard.innerHTML = "<h3>📰 Latest Entertainment News</h3>";
+
+    data.items.forEach(item => {
+      const article = document.createElement("div");
+      article.className = "card";
+
+      const title = document.createElement("h3");
+      title.textContent = item.title;
+
+      const summary = document.createElement("p");
+      summary.textContent = item.description;
+
+      const source = document.createElement("small");
+      source.textContent = item.source + " • " + new Date(item.publishedAt).toLocaleDateString();
+
+      const link = document.createElement("a");
+      link.href = item.link;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Read story";
+
+      article.append(title, source, summary, link);
+      feedCard.appendChild(article);
+    });
+
+  } catch(error) {
+    feedCard.innerHTML = "<h3>📰 Entertainment News</h3><p>Couldn't load the news just now. Please try again.</p>";
+    console.error(error);
+  }
+  }
 async function searchTMDB(){
 const query=document.getElementById("searchInput").value.trim(),results=document.getElementById("searchResults"),button=document.getElementById("searchButton");
 if(!query){results.textContent="Please enter a film or TV title to search.";return}
