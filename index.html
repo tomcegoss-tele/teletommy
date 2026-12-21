@@ -392,6 +392,31 @@ function showNotifications() {
 
 /* UPDATE THE BELL WHEN THE APP LOADS */
 
+  
+/* TEMPORARY NOTIFICATION TEST */
+
+const testAlerts = getReleaseAlerts();
+
+if (!testAlerts.some(alert => alert.id === "teletommy-test-001")) {
+  testAlerts.unshift({
+    id: "teletommy-test-001",
+    tmdb_id: 0,
+    media_type: "movie",
+    title: "TeleTommy Test Movie 🍿",
+    old_date: "2027-06-12",
+    new_date: "2027-06-19",
+    created_at: new Date().toISOString(),
+    read: false
+  });
+
+  localStorage.setItem(
+    "teletommy_alerts",
+    JSON.stringify(testAlerts)
+  );
+}
+
+updateNotificationBell();
+
 updateNotificationBell();
 
 
