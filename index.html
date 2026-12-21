@@ -788,7 +788,8 @@ addTitle = async function() {
   }
 };
 
-/* REFRESH RELEASE DATES FOR MATCHED TITLES */
+
+/* REFRESH RELEASE DATES AND RECORD CHANGES */
 
 async function refreshWatchlistDates() {
   const savedTitles = titles
@@ -805,12 +806,25 @@ async function refreshWatchlistDates() {
   area.prepend(message);
 
   try {
-      const data = await tmdbRequest("clever-function", {
+    const data = await tmdbRequest("clever-function", {
       items: savedTitles.map(item => ({
         id: item.tmdb_id,
         media_type: item.media_type
       }))
     });
+
+    let alerts = [];
+
+    try {
+      alerts = JSON.parse(
+        localStorage.getItem("teletommy_alerts") || "[]"
+      );
+      if (!Array.isArray(alerts)) alerts = [];
+    } catch (error) {
+      alerts = [];
+    }
+
+    let alertsAdded = 0;
 
     (data.results || []).forEach(result => {
       const index = titles.findIndex(item => {
@@ -822,14 +836,57 @@ async function refreshWatchlistDates() {
 
       if (index === -1) return;
 
+      const current = normalTitle(titles[index]);
+      const previousDate = String(
+        current.release_date || ""
+      ).trim();
+
+      const newDate = String(
+        result.release_date || ""
+      ).trim();
+
+      const validDate = /^\d{4}-\d{2}-\d{2}$/;
+
+      /* RECORD A CHANGE ONLY WHEN BOTH DATES ARE VALID */
+
+      if (
+        validDate.test(previousDate) &&
+        validDate.test(newDate) &&
+        previousDate !== newDate
+      ) {
+        alerts.push({
+          id: Date.now() + "-" + result.id + "-" + alertsAdded,
+          tmdb_id: result.id,
+          media_type: result.media_type,
+          title: current.title || current.name || "Untitled",
+          old_date: previousDate,
+          new_date: newDate,
+          created_at: new Date().toISOString(),
+          read: false
+        });
+
+        alertsAdded++;
+      }
+
+      /* UPDATE THE SAVED RELEASE DATE */
+
       titles[index] = {
-        ...normalTitle(titles[index]),
-        release_date: result.release_date || "TBC",
+        ...current,
+        release_date: newDate || "TBC",
         release_status: result.release_status || "tbc",
         date_label: result.date_label || "Release date",
         dates_checked_on: data.checked_on
       };
     });
+
+    /* SAVE ALERTS AND WATCHLIST */
+
+    if (alertsAdded > 0) {
+      localStorage.setItem(
+        "teletommy_alerts",
+        JSON.stringify(alerts)
+      );
+    }
 
     saveTitles();
 
@@ -837,11 +894,13 @@ async function refreshWatchlistDates() {
     console.error("Watchlist date refresh failed:", error);
     message.textContent = "Refresh error: " + error.message;
     return;
-}
+  }
 
   renderTitles();
 
-  message.textContent = "Release dates checked successfully!";
+  message.textContent = alertsAdded > 0
+    ? "Release dates checked! " + alertsAdded + " change alert(s) saved."
+    : "Release dates checked successfully!";
 }
 
 /* RUN WHEN WATCHLIST OPENS */
@@ -856,6 +915,7 @@ showPage = function(page) {
     refreshWatchlistDates();
   }
 };
+
 </script>
 
 </body>
