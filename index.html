@@ -246,7 +246,154 @@ window.scrollTo(0,0);
 }
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 function showSearch(){showPage("searchPage");document.getElementById("searchInput").focus()}
-function showNotifications(){alert("Release notifications are planned for a future update. 🍿")}
+
+/* TELETOMMY RELEASE NOTIFICATIONS */
+
+function getReleaseAlerts() {
+  try {
+    const alerts = JSON.parse(
+      localStorage.getItem("teletommy_alerts") || "[]"
+    );
+    return Array.isArray(alerts) ? alerts : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function formatAlertDate(date) {
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return date || "TBC";
+  }
+
+  return new Date(date + "T12:00:00").toLocaleDateString("en-GB");
+}
+
+function updateNotificationBell() {
+  const buttons = document.querySelectorAll(
+    'header .actions button[aria-label="Notifications"]'
+  );
+
+  const unread = getReleaseAlerts().filter(alert => !alert.read).length;
+
+  buttons.forEach(button => {
+    button.style.position = "relative";
+    button.innerHTML = "♧" +
+      (unread > 0
+        ? '<span style="position:absolute;top:-5px;right:-5px;background:var(--red);color:white;border-radius:50%;min-width:17px;height:17px;font-size:10px;display:grid;place-items:center;padding:1px 3px;">' +
+          (unread > 99 ? "99+" : unread) +
+          '</span>'
+        : "");
+  });
+}
+
+function showNotifications() {
+  const alerts = getReleaseAlerts();
+
+  const overlay = document.createElement("div");
+  overlay.id = "releaseNotifications";
+  overlay.style.cssText =
+    "position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9999;overflow-y:auto;padding:25px 16px;";
+
+  const panel = document.createElement("div");
+  panel.style.cssText =
+    "max-width:550px;margin:30px auto;background:#171717;border:1px solid #333;border-radius:14px;padding:20px;color:white;";
+
+  const heading = document.createElement("h2");
+  heading.textContent = "🔔 Release Alerts";
+  panel.appendChild(heading);
+
+  const description = document.createElement("p");
+  description.style.color = "#aaa";
+  description.textContent = "Changes to release dates on your watchlist.";
+  panel.appendChild(description);
+
+  const unread = alerts.filter(alert => !alert.read).length;
+
+  const summary = document.createElement("p");
+  summary.style.color = "#ff9da5";
+  summary.textContent = unread + " unread alert(s)";
+  panel.appendChild(summary);
+
+  if (alerts.length === 0) {
+    const empty = document.createElement("p");
+    empty.style.cssText = "padding:25px 0;color:#aaa;text-align:center;";
+    empty.textContent = "No release-date changes yet. We'll let you know when something changes! 🍿";
+    panel.appendChild(empty);
+  }
+
+  alerts.forEach(alert => {
+    const card = document.createElement("div");
+    card.style.cssText =
+      "background:#222;border-radius:10px;padding:14px;margin:14px 0;border-left:3px solid " +
+      (alert.read ? "#555" : "var(--red)") + ";";
+
+    const title = document.createElement("strong");
+    title.textContent = alert.title || "Untitled";
+    card.appendChild(title);
+
+    const change = document.createElement("p");
+    change.style.cssText = "color:#ff9da5;font-size:12px;margin:8px 0;";
+    change.textContent = "UK release date changed";
+    card.appendChild(change);
+
+    const dates = document.createElement("p");
+    dates.style.cssText = "font-size:13px;line-height:1.8;";
+    dates.textContent =
+      "Previous: " + formatAlertDate(alert.old_date) +
+      "\nNew date: " + formatAlertDate(alert.new_date);
+    card.appendChild(dates);
+
+    const buttons = document.createElement("div");
+    buttons.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;";
+
+    if (!alert.read) {
+      const readButton = document.createElement("button");
+      readButton.textContent = "Mark as read";
+      readButton.onclick = () => {
+        alert.read = true;
+        localStorage.setItem("teletommy_alerts", JSON.stringify(alerts));
+        showNotifications();
+        updateNotificationBell();
+      };
+      buttons.appendChild(readButton);
+    }
+
+    const removeButton = document.createElement("button");
+    removeButton.textContent = "Clear";
+    removeButton.onclick = () => {
+      const remaining = getReleaseAlerts().filter(
+        item => item.id !== alert.id
+      );
+      localStorage.setItem("teletommy_alerts", JSON.stringify(remaining));
+      showNotifications();
+      updateNotificationBell();
+    };
+    buttons.appendChild(removeButton);
+
+    card.appendChild(buttons);
+    panel.appendChild(card);
+  });
+
+  const close = document.createElement("button");
+  close.textContent = "Close";
+  close.style.cssText =
+    "background:var(--red);color:white;border:0;padding:12px 22px;border-radius:8px;margin-top:12px;";
+  close.onclick = () => overlay.remove();
+  panel.appendChild(close);
+
+  overlay.appendChild(panel);
+  overlay.onclick = event => {
+    if (event.target === overlay) overlay.remove();
+  };
+
+  document.body.appendChild(overlay);
+  updateNotificationBell();
+}
+
+/* UPDATE THE BELL WHEN THE APP LOADS */
+
+updateNotificationBell();
+
 
   /* HOME */
 function updateHomeStats(){
