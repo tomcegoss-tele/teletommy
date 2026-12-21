@@ -85,12 +85,6 @@ footer{color:#777;text-align:center;font-size:11px;padding:25px}
 <main>
 
   <section id="home">
-<div class="hero">
-<small>WELCOME TO TELETOMMY 🍿</small>
-<h1>Your next favourite starts here.</h1>
-<p>Your personal home for everything film and TV.</p>
-<button class="primary" onclick="showSearch()">DISCOVER SOMETHING NEW</button>
-</div>
 <h2>YOUR ENTERTAINMENT HUB</h2>
 <div class="card"><h3>🎬 Find your next favourite</h3><p>Search thousands of films and TV shows.</p><button class="primary" onclick="showSearch()">SEARCH FILMS & TV</button></div>
 <h2>MY TELETOMMY</h2>
@@ -104,7 +98,7 @@ footer{color:#777;text-align:center;font-size:11px;padding:25px}
 </section>
 
 <section id="watchlist" class="hidden">
-<div class="hero"><small>YOUR PERSONAL COLLECTION 🍿</small><h1>My Watchlist</h1><p>Everything you plan to watch, are watching or have watched.</p></div>
+<h1>My Watchlist</h1>
 <div class="card">
 <h2>ADD SOMETHING NEW 🎬</h2><p class="muted">Found something you fancy watching?</p>
 <input id="titleInput" placeholder="Add a film or TV show title...">
@@ -120,7 +114,7 @@ footer{color:#777;text-align:center;font-size:11px;padding:25px}
 </section>
 
   <section id="releases" class="hidden">
-<div class="hero"><small>COMING SOON 🍿</small><h1>Upcoming Releases</h1><p>Keep track of what's coming to cinemas and TV.</p></div>
+<h1>Upcoming Releases</h1>
 <details class="service-panel">
 <summary class="service-summary"><span>📺 MY SUBSCRIPTIONS</span><span class="service-summary-right"><span class="subscription-count" id="subscriptionCount">0 services selected</span><span class="service-chevron">⌄</span></span></summary>
 <p class="muted">Choose the streaming services you currently subscribe to.</p>
@@ -142,7 +136,7 @@ footer{color:#777;text-align:center;font-size:11px;padding:25px}
 </section>
 
 <section id="diary" class="hidden">
-<div class="hero"><small>YOUR PERSONAL CINEMA JOURNAL 🍿</small><h1>My Viewing Diary</h1><p>Every film and series you've watched, remembered in one place.</p></div>
+<h1>My Viewing Diary</h1>
 <div class="card">
 <h2>ADD A VIEWING 🎬</h2>
 <input id="diaryTitle" placeholder="Film or TV show title">
@@ -162,20 +156,20 @@ footer{color:#777;text-align:center;font-size:11px;padding:25px}
 </section>
 
   <section id="searchPage" class="hidden">
-<div class="hero"><small>FIND YOUR NEXT FAVOURITE</small><h1>Search Films & TV</h1><p>Discover films and television series.</p></div>
+
 <input id="searchInput" placeholder="Search films and TV..." onkeydown="if(event.key==='Enter')searchTMDB()">
 <button class="primary" id="searchButton" onclick="searchTMDB()">SEARCH FILMS & TV</button>
 <div id="searchResults"></div>
 </section>
-
+<h1>Search Films & TV</h1>
 <section id="news" class="hidden">
-<div class="hero"><small>THE LATEST FROM YOUR ENTERTAINMENT WORLD</small><h1>Entertainment News</h1><p>Trailers, announcements and stories from film and TV.</p></div>
+<h1>Entertainment News</h1>
 <div class="card"><h3>📰 Your entertainment news feed</h3><p>A live news feed isn't connected yet. This section is ready for a news source to be added in a future update.</p></div>
 <div class="card"><h3>▶ Trailers & announcements</h3><p>Trailer links and personalised entertainment updates are planned for a future version.</p></div>
 </section>
 
 <section id="reviews" class="hidden">
-<div class="hero"><small>YOUR PERSONAL SCORECARD ⭐</small><h1>My Reviews</h1><p>Your ratings, thoughts and annual viewing recap.</p></div>
+<h1>My Reviews</h1>
 <div class="card"><h2>YOUR VIEWING RECAP</h2>
 <label for="recapYear">Choose a year</label><select id="recapYear" onchange="renderReviews()"></select>
 <div class="stats-grid">
