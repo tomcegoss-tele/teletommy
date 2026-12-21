@@ -441,38 +441,6 @@ function showNotifications() {
   document.body.appendChild(overlay);
   updateNotificationBell();
 }
-
-    const removeButton = document.createElement("button");
-    removeButton.textContent = "Clear";
-    removeButton.onclick = () => {
-      const remaining = getReleaseAlerts().filter(
-        item => item.id !== alert.id
-      );
-      localStorage.setItem("teletommy_alerts", JSON.stringify(remaining));
-      showNotifications();
-      updateNotificationBell();
-    };
-    buttons.appendChild(removeButton);
-
-    card.appendChild(buttons);
-    panel.appendChild(card);
-  });
-
-  const close = document.createElement("button");
-  close.textContent = "Close";
-  close.style.cssText =
-    "background:var(--red);color:white;border:0;padding:12px 22px;border-radius:8px;margin-top:12px;";
-  close.onclick = () => overlay.remove();
-  panel.appendChild(close);
-
-  overlay.appendChild(panel);
-  overlay.onclick = event => {
-    if (event.target === overlay) overlay.remove();
-  };
-
-  document.body.appendChild(overlay);
-  updateNotificationBell();
-}
   
 updateNotificationBell();
 
