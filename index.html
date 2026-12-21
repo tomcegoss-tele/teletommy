@@ -218,6 +218,16 @@ let releaseData=null;
 let watchlistFilter="All",releaseTypeFilter="All",releaseServiceFilter="All";
 let watchlistSort="added";
 
+  function formatUKDate(dateValue){
+if(!dateValue)return "";
+const date=new Date(dateValue+"T00:00:00");
+if(isNaN(date.getTime()))return dateValue;
+return date.toLocaleDateString("en-GB",{
+day:"2-digit",
+month:"2-digit",
+year:"numeric"
+});
+  }
 function saveTitles(){localStorage.setItem("teletommy_titles",JSON.stringify(titles))}
 function saveDiary(){localStorage.setItem("teletommy_diary",JSON.stringify(diaryEntries))}
 function normalTitle(item){return typeof item==="string"?{title:item}:item}
