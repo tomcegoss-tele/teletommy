@@ -805,6 +805,8 @@ async function refreshWatchlistDates() {
   message.textContent = "Checking the latest release dates...";
   area.prepend(message);
 
+let alertsAdded = 0;
+
   try {
     const data = await tmdbRequest("clever-function", {
       items: savedTitles.map(item => ({
@@ -823,8 +825,6 @@ async function refreshWatchlistDates() {
     } catch (error) {
       alerts = [];
     }
-
-    let alertsAdded = 0;
 
     (data.results || []).forEach(result => {
       const index = titles.findIndex(item => {
