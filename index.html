@@ -286,8 +286,16 @@ function updateNotificationBell() {
   });
 }
 
+
+
 function showNotifications() {
   const alerts = getReleaseAlerts();
+
+  /* NEWEST ALERTS FIRST, UNREAD ABOVE READ */
+  alerts.sort((a, b) => {
+    if (!!a.read !== !!b.read) return a.read ? 1 : -1;
+    return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+  });
 
   const overlay = document.createElement("div");
   overlay.id = "releaseNotifications";
@@ -304,27 +312,31 @@ function showNotifications() {
 
   const description = document.createElement("p");
   description.style.color = "#aaa";
-  description.textContent = "Changes to release dates on your watchlist.";
+  description.textContent = "Your release-date notification history.";
   panel.appendChild(description);
 
-  const unread = alerts.filter(alert => !alert.read).length;
+  const unreadAlerts = alerts.filter(alert => !alert.read);
+  const readAlerts = alerts.filter(alert => alert.read);
 
   const summary = document.createElement("p");
   summary.style.color = "#ff9da5";
-  summary.textContent = unread + " unread alert(s)";
+  summary.textContent =
+    unreadAlerts.length + " unread · " +
+    readAlerts.length + " previously read";
   panel.appendChild(summary);
 
-  if (alerts.length === 0) {
-    const empty = document.createElement("p");
-    empty.style.cssText = "padding:25px 0;color:#aaa;text-align:center;";
-    empty.textContent = "No release-date changes yet. We'll let you know when something changes! 🍿";
-    panel.appendChild(empty);
+  function addSectionHeading(text) {
+    const section = document.createElement("h3");
+    section.style.cssText =
+      "font-size:14px;color:#ff9da5;margin:24px 0 10px;";
+    section.textContent = text;
+    panel.appendChild(section);
   }
 
-  alerts.forEach(alert => {
+  function addAlertCard(alert) {
     const card = document.createElement("div");
     card.style.cssText =
-      "background:#222;border-radius:10px;padding:14px;margin:14px 0;border-left:3px solid " +
+      "background:#222;border-radius:10px;padding:14px;margin:12px 0;border-left:3px solid " +
       (alert.read ? "#555" : "var(--red)") + ";";
 
     const title = document.createElement("strong");
@@ -337,26 +349,98 @@ function showNotifications() {
     card.appendChild(change);
 
     const dates = document.createElement("p");
-    dates.style.cssText = "font-size:13px;line-height:1.8;";
+    dates.style.cssText = "font-size:13px;line-height:1.8;white-space:pre-line;";
     dates.textContent =
       "Previous: " + formatAlertDate(alert.old_date) +
       "\nNew date: " + formatAlertDate(alert.new_date);
     card.appendChild(dates);
 
     const buttons = document.createElement("div");
-    buttons.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;";
+    buttons.style.cssText =
+      "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;";
 
     if (!alert.read) {
       const readButton = document.createElement("button");
       readButton.textContent = "Mark as read";
       readButton.onclick = () => {
-        alert.read = true;
-        localStorage.setItem("teletommy_alerts", JSON.stringify(alerts));
+        const current = getReleaseAlerts();
+        const item = current.find(a => a.id === alert.id);
+        if (item) item.read = true;
+
+        localStorage.setItem("teletommy_alerts", JSON.stringify(current));
         showNotifications();
         updateNotificationBell();
       };
       buttons.appendChild(readButton);
     }
+
+    const removeButton = document.createElement("button");
+    removeButton.textContent = "Clear";
+    removeButton.onclick = () => {
+      const remaining = getReleaseAlerts().filter(
+        item => item.id !== alert.id
+      );
+      localStorage.setItem("teletommy_alerts", JSON.stringify(remaining));
+      showNotifications();
+      updateNotificationBell();
+    };
+    buttons.appendChild(removeButton);
+
+    card.appendChild(buttons);
+    panel.appendChild(card);
+  }
+
+  if (unreadAlerts.length > 0) {
+    addSectionHeading("NEW ALERTS");
+    unreadAlerts.forEach(addAlertCard);
+  }
+
+  if (readAlerts.length > 0) {
+    addSectionHeading("PREVIOUS NOTIFICATIONS");
+    readAlerts.forEach(addAlertCard);
+  }
+
+  if (alerts.length === 0) {
+    const empty = document.createElement("p");
+    empty.style.cssText =
+      "padding:25px 0;color:#aaa;text-align:center;";
+    empty.textContent =
+      "No release-date changes yet. We'll let you know when something changes! 🍿";
+    panel.appendChild(empty);
+  }
+
+  if (alerts.length > 0) {
+    const clearAll = document.createElement("button");
+    clearAll.textContent = "Clear notification history";
+    clearAll.style.cssText =
+      "margin-top:18px;background:#333;color:white;border:0;padding:12px;border-radius:8px;width:100%;";
+
+    clearAll.onclick = () => {
+      if (!confirm("Clear your entire release notification history?")) return;
+
+      localStorage.setItem("teletommy_alerts", "[]");
+      showNotifications();
+      updateNotificationBell();
+    };
+
+    panel.appendChild(clearAll);
+  }
+
+  const close = document.createElement("button");
+  close.textContent = "Close";
+  close.style.cssText =
+    "background:var(--red);color:white;border:0;padding:12px 22px;border-radius:8px;margin-top:12px;";
+  close.onclick = () => overlay.remove();
+  panel.appendChild(close);
+
+  overlay.appendChild(panel);
+  overlay.onclick = event => {
+    if (event.target === overlay) overlay.remove();
+  };
+
+  document.body.appendChild(overlay);
+  updateNotificationBell();
+}
 
     const removeButton = document.createElement("button");
     removeButton.textContent = "Clear";
