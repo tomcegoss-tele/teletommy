@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -85,7 +84,7 @@ footer{color:#777;text-align:center;font-size:11px;padding:25px}
 </nav>
 <main>
 
-<section id="home">
+  <section id="home">
 <div class="hero">
 <small>WELCOME TO TELETOMMY 🍿</small>
 <h1>Your next favourite starts here.</h1>
@@ -120,7 +119,7 @@ footer{color:#777;text-align:center;font-size:11px;padding:25px}
 <div id="savedTitles"></div>
 </section>
 
-<section id="releases" class="hidden">
+  <section id="releases" class="hidden">
 <div class="hero"><small>COMING SOON 🍿</small><h1>Upcoming Releases</h1><p>Keep track of what's coming to cinemas and TV.</p></div>
 <details class="service-panel">
 <summary class="service-summary"><span>📺 MY SUBSCRIPTIONS</span><span class="service-summary-right"><span class="subscription-count" id="subscriptionCount">0 services selected</span><span class="service-chevron">⌄</span></span></summary>
@@ -162,7 +161,7 @@ footer{color:#777;text-align:center;font-size:11px;padding:25px}
 <h2>MY VIEWING HISTORY</h2><div id="diaryEntries"></div>
 </section>
 
-<section id="searchPage" class="hidden">
+  <section id="searchPage" class="hidden">
 <div class="hero"><small>FIND YOUR NEXT FAVOURITE</small><h1>Search Films & TV</h1><p>Discover films and television series.</p></div>
 <input id="searchInput" placeholder="Search films and TV..." onkeydown="if(event.key==='Enter')searchTMDB()">
 <button class="primary" id="searchButton" onclick="searchTMDB()">SEARCH FILMS & TV</button>
@@ -218,16 +217,19 @@ let releaseData=null;
 let watchlistFilter="All",releaseTypeFilter="All",releaseServiceFilter="All";
 let watchlistSort="added";
 
-  function formatUKDate(dateValue){
+/* DISPLAY DATES AS DD/MM/YYYY; KEEP STORED DATES IN ISO FORMAT */
+function formatUKDate(dateValue){
 if(!dateValue)return "";
-const date=new Date(dateValue+"T00:00:00");
-if(isNaN(date.getTime()))return dateValue;
+const value=String(dateValue);
+if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return value;
+const date=new Date(value+"T00:00:00");
+if(isNaN(date.getTime()))return value;
 return date.toLocaleDateString("en-GB",{
 day:"2-digit",
 month:"2-digit",
 year:"numeric"
 });
-  }
+}
 function saveTitles(){localStorage.setItem("teletommy_titles",JSON.stringify(titles))}
 function saveDiary(){localStorage.setItem("teletommy_diary",JSON.stringify(diaryEntries))}
 function normalTitle(item){return typeof item==="string"?{title:item}:item}
@@ -246,7 +248,7 @@ document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()
 function showSearch(){showPage("searchPage");document.getElementById("searchInput").focus()}
 function showNotifications(){alert("Release notifications are planned for a future update. 🍿")}
 
-/* HOME */
+  /* HOME */
 function updateHomeStats(){
 document.getElementById("homeWatchlistCount").textContent=titles.length;
 document.getElementById("homeDiaryCount").textContent=diaryEntries.length;
@@ -301,7 +303,10 @@ const poster=makePoster(saved.poster_path,saved.title);
 const info=document.createElement("div");info.style.flex="1";
 const h=document.createElement("h3");h.textContent=saved.title||"Untitled";
 const desc=document.createElement("p");desc.textContent=saved.overview||"On your watchlist";
-const date=document.createElement("p");date.textContent=saved.release_date||"";
+const date=document.createElement("p");
+date.textContent=saved.release_date && saved.release_date!=="TBC"
+? formatUKDate(saved.release_date)
+: saved.release_date || "";
 const status=document.createElement("select");
 ["Want to Watch","Watching","Watched"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;status.appendChild(o)});
 status.value=statusValue;status.onchange=()=>{saved.status=status.value;titles[index]=saved;saveTitles();renderTitles();updateHomeStats()};
@@ -317,7 +322,7 @@ else poster.textContent="🎬";
 return poster;
 }
 
-/* TMDB SEARCH */
+  /* TMDB SEARCH */
 async function tmdbRequest(endpoint,body){
 const response=await fetch(SUPABASE_URL+"/functions/v1/"+endpoint,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify(body)});
 const data=await response.json();if(!response.ok)throw new Error("HTTP "+response.status+": "+JSON.stringify(data));return data;
@@ -331,7 +336,9 @@ const data=await tmdbRequest("tmdb-search",{query});results.innerHTML="";
 const matches=(data.results||[]).filter(i=>i.media_type==="movie"||i.media_type==="tv");
 if(!matches.length){results.textContent="No matching films or TV shows found.";return}
 matches.forEach(item=>{
-const title=item.title||item.name||"Untitled",date=item.release_date||item.first_air_date||"Date unavailable";
+const title=item.title||item.name||"Untitled";
+const rawDate=item.release_date||item.first_air_date||"Date unavailable";
+const date=rawDate==="Date unavailable"?rawDate:formatUKDate(rawDate);
 const card=document.createElement("div");card.className="card item";
 const poster=makePoster(item.poster_path,title),info=document.createElement("div");info.style.flex="1";
 const h=document.createElement("h3");h.textContent=title;
@@ -340,7 +347,7 @@ const overview=document.createElement("p");overview.textContent=item.overview||"
 const add=document.createElement("button");add.textContent="+ Add";
 add.onclick=()=>{
 if(titles.some(s=>{s=normalTitle(s);return s.tmdb_id===item.id&&s.media_type===item.media_type})){add.textContent="Already added";return}
-titles.push({tmdb_id:item.id,media_type:item.media_type,title,poster_path:item.poster_path,overview:item.overview,release_date:date,status:"Want to Watch",added_at:Date.now()});
+titles.push({tmdb_id:item.id,media_type:item.media_type,title,poster_path:item.poster_path,overview:item.overview,release_date:rawDate,status:"Want to Watch",added_at:Date.now()});
 saveTitles();add.textContent="Added ✓";renderTitles();updateHomeStats();
 };
 info.append(h,detail,overview);card.append(poster,info,add);results.appendChild(card);
@@ -349,7 +356,7 @@ info.append(h,detail,overview);card.append(poster,info,add);results.appendChild(
 finally{button.disabled=false}
 }
 
-/* VIEWING DIARY */
+  /* VIEWING DIARY */
 async function addDiaryEntryWithPoster(){
 const title=document.getElementById("diaryTitle").value.trim(),type=document.getElementById("diaryType").value,date=document.getElementById("diaryDate").value,rating=document.getElementById("diaryRating").value,review=document.getElementById("diaryReview").value.trim(),button=document.getElementById("diarySaveButton");
 if(!title||!date){alert("Please enter a title and watched date.");return}
@@ -391,7 +398,8 @@ diaryEntries.forEach((entry,index)=>{
 const card=document.createElement("div");card.className="card item";
 const poster=makePoster(entry.poster_path,entry.title),info=document.createElement("div");info.style.flex="1";
 const h=document.createElement("h3");h.textContent=entry.title;
-const details=document.createElement("p");details.textContent=(entry.type||"")+" · "+(entry.date||"");
+const details=document.createElement("p");
+details.textContent=(entry.type||"")+" · "+(entry.date?formatUKDate(entry.date):"");
 const rating=document.createElement("p");const n=Math.max(0,Math.min(5,Number(entry.rating)||0));rating.textContent="★".repeat(n)+"☆".repeat(5-n);
 const review=document.createElement("p");review.textContent=entry.review||"No review added.";
 const remove=document.createElement("button");remove.textContent="Delete";remove.onclick=()=>{if(confirm("Delete this diary entry?")){diaryEntries.splice(index,1);saveDiary();renderDiary();updateHomeStats();renderReviews()}};
@@ -401,7 +409,7 @@ info.append(h,details,rating,review,remove);card.append(poster,info);area.append
 updateMonthlyStats();
 }
 
-/* REVIEWS AND ANNUAL RECAP */
+  /* REVIEWS AND ANNUAL RECAP */
 function renderReviews(){
 const yearSelect=document.getElementById("recapYear");if(!yearSelect)return;
 const years=[...new Set([new Date().getFullYear(),...diaryEntries.map(e=>Number((e.date||"").slice(0,4))).filter(y=>y>1900)])].sort((a,b)=>b-a);
@@ -436,14 +444,15 @@ reviewed.forEach(e=>{
 const card=document.createElement("div");card.className="card item";
 const poster=makePoster(e.poster_path,e.title),info=document.createElement("div");info.style.flex="1";
 const h=document.createElement("h3");h.textContent=e.title;
-const d=document.createElement("p");d.textContent=(e.type||"")+" · "+(e.date||"");
+const d=document.createElement("p");
+d.textContent=(e.type||"")+" · "+(e.date?formatUKDate(e.date):"");
 const r=document.createElement("p");const n=Math.max(0,Math.min(5,Number(e.rating)||0));r.textContent="★".repeat(n)+"☆".repeat(5-n);
 const text=document.createElement("p");text.textContent=e.review||"No written review.";
 info.append(h,d,r,text);card.append(poster,info);all.appendChild(card);
 });
 }
 
-/* STREAMING SERVICES */
+  /* STREAMING SERVICES */
 function saveStreamingServices(){
 localStorage.setItem("teletommy_services",JSON.stringify(selectedServices));updateSubscriptionCount();
 if(releaseData)renderReleaseItems();
@@ -516,7 +525,8 @@ const title=item.title||item.name||"Untitled",poster=makePoster(item.poster_path
 const h=document.createElement("h3");h.textContent=title;
 const type=document.createElement("p");type.textContent=item.type;
 const d=item.date?new Date(item.date+"T00:00:00"):null;
-const date=document.createElement("p");date.textContent=d&&!isNaN(d)?"Release date: "+d.toLocaleDateString("en-GB"):"Date unavailable";
+const date=document.createElement("p");
+date.textContent=d&&!isNaN(d)?"Release date: "+formatUKDate(item.date):"Date unavailable";
 const countdown=document.createElement("p");
 if(d&&!isNaN(d)){const days=Math.ceil((d-today)/86400000);countdown.textContent=days>0?days+" days until release!":days===0?"Out today!":"Already premiered"}
 else countdown.textContent="Release date not confirmed";
@@ -535,14 +545,14 @@ document.querySelectorAll("#serviceReleaseFilters button").forEach(b=>b.addEvent
 document.querySelectorAll("#serviceReleaseFilters button").forEach(x=>x.classList.remove("primary"));b.classList.add("primary");releaseServiceFilter=b.dataset.serviceFilter;renderReleaseItems();
 }));
 
-/* STARTUP */
+  /* STARTUP */
 renderTitles();
 renderDiary();
 renderReviews();
 updateHomeStats();
 renderStreamingServices();
 </script>
-  
+
 <script>
 /* TELETOMMY SMART WATCHLIST MATCHING AND DATE REFRESH */
 
@@ -603,10 +613,11 @@ function showTMDBMatches(title, matches, onChoose) {
     heading.textContent = name;
 
     const date = document.createElement("p");
+    const rawDate = item.release_date || item.first_air_date || "Date unavailable";
     date.textContent =
       (item.media_type === "movie" ? "Film" : "TV series") +
       " · " +
-      (item.release_date || item.first_air_date || "Date unavailable");
+      (rawDate === "Date unavailable" ? rawDate : formatUKDate(rawDate));
 
     const description = document.createElement("p");
     description.textContent =
