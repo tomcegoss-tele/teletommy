@@ -593,6 +593,57 @@ const data=await response.json();if(!response.ok)throw new Error("HTTP "+respons
     console.error(error);
   }
   }
+  
+async function loadTrailers(){
+  const container = document.getElementById("trailerFeed");
+  if(!container) return;
+
+  container.innerHTML = "<p>Loading latest trailers...</p>";
+
+  try {
+    const data = await tmdbRequest("teletommy-trailers", {});
+    const trailers = data.trailers || [];
+
+    container.innerHTML = "";
+
+    if(!trailers.length){
+      container.textContent = "No trailers available right now.";
+      return;
+    }
+
+    trailers.forEach(trailer => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const image = document.createElement("img");
+      image.src = trailer.thumbnail;
+      image.alt = trailer.title;
+      image.style.width = "100%";
+      image.style.borderRadius = "10px";
+      image.loading = "lazy";
+
+      const title = document.createElement("h3");
+      title.textContent = trailer.title;
+
+      const source = document.createElement("p");
+      source.textContent = trailer.channelTitle;
+
+      const link = document.createElement("a");
+      link.href = trailer.link;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "▶ Watch trailer";
+
+      card.append(image, title, source, link);
+      container.appendChild(card);
+    });
+
+  } catch(error) {
+    console.error("Trailer loading error:", error);
+    container.textContent = "Couldn't load trailers right now.";
+  }
+}
+
 async function searchTMDB(){
 const query=document.getElementById("searchInput").value.trim(),results=document.getElementById("searchResults"),button=document.getElementById("searchButton");
 if(!query){results.textContent="Please enter a film or TV title to search.";return}
