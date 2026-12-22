@@ -268,7 +268,10 @@ renderTitles();updateHomeStats();
 if(page==="diary")renderDiary();
 if(page==="reviews")renderReviews();
 if(page==="releases"){renderStreamingServices();loadReleases()}
-  if(page==="news")loadNews();
+  if(page==="news"){
+  loadNews();
+  loadTrailers();
+}
 window.scrollTo(0,0);
 }
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
