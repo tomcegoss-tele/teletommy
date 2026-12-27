@@ -628,7 +628,7 @@ async function loadTrailers(){
       container.appendChild(card);
     });
 
-  } } catch(error) {
+  } catch(error) {
   console.error("Trailer loading error:", error);
   container.textContent = "Trailer error: " + error.message;
 }
