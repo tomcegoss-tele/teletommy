@@ -628,10 +628,10 @@ async function loadTrailers(){
       container.appendChild(card);
     });
 
-  } catch(error) {
-    console.error("Trailer loading error:", error);
-    container.textContent = "Couldn't load trailers right now.";
-  }
+  } } catch(error) {
+  console.error("Trailer loading error:", error);
+  container.textContent = "Trailer error: " + error.message;
+}
 }
 
 async function searchTMDB(){
